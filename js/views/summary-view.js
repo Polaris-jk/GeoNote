@@ -37,7 +37,7 @@ export async function render(root, ctx) {
     : saved.basemap === false ? 'plain' : saved.basemap === true ? 'osm'
       : settings.basemap === 'sat' ? 'sat' : 'osm';
   const opts = { format: saved.format || 'post', theme: saved.theme || 'dark', rotate: saved.rotate !== false, background };
-  const NOTE = t('เวลาของแต่ละจุดคือเวลาที่กด NEW STATION ไม่นับการแก้ไขภายหลัง', 'Each point\'s time is when NEW STATION was tapped, not later edits.');
+  const NOTE = t('เวลาของแต่ละจุดคือเวลาที่กด Station ใหม่ ไม่นับการแก้ไขภายหลัง', 'Each point\'s time is when NEW STATION was tapped, not later edits.');
   const first = Math.min(...located.map((s) => s.createdAt));
   const last = Math.max(...located.map((s) => s.createdAt));
 

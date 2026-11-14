@@ -25,7 +25,7 @@ export async function openExportSheet() {
 
   const { el, close } = openOverlay(`<div class="sheet" role="dialog" aria-label="Export">
       <div class="sheet-grip"></div>
-      <h3>Export</h3>
+      <h3>${t('ส่งออก (Export)', 'Export')}</h3>
       <p class="sheet-sub">${t('เลือกโปรเจกต์ แล้วเลือกรูปแบบไฟล์', 'Choose the projects, then the file type')}</p>
       <div class="x-h"><span>${t('โปรเจกต์', 'Projects')}</span>${multi ? `<button type="button" class="link-btn" data-all>${t('เลือกทั้งหมด', 'Select all')}</button>` : ''}</div>
       <div class="x-projects">

@@ -3,7 +3,7 @@
 
 import * as store from '../store.js';
 import { icon } from '../icons.js';
-import { setHeader, toast, openOverlay } from '../ui.js';
+import { setHeader, toast, openOverlay, confirmSheet } from '../ui.js';
 import { esc, fmtDay } from '../util.js';
 import { t } from '../i18n.js';
 
@@ -97,7 +97,7 @@ export async function render(root, ctx) {
       <p class="lead">${t('แยกข้อมูลเป็น<span class="nw">โปรเจกต์</span> เช่น หนึ่งวันหรือหนึ่งไลน์เดินต่อหนึ่ง<span class="nw">โปรเจกต์</span> แตะเพื่อเปิดใช้งาน', 'Keep your data in projects, for example one per day or per traverse. Tap a project to use it.')}</p>
       <ul class="pj-list">${list.map((p) => itemHTML(p, currentId)).join('')}</ul>
     </div>
-    <div class="cta"><button type="button" class="btn-primary xl" data-act="new">${icon('plus')}<span>NEW PROJECT</span></button></div>`;
+    <div class="cta"><button type="button" class="btn-primary xl" data-act="new">${icon('plus')}<span>${t('โปรเจกต์ใหม่', 'NEW PROJECT')}</span></button></div>`;
   }
   await paint();
   if (!ctx.alive()) return;
@@ -148,7 +148,7 @@ export async function render(root, ctx) {
       };
       el.querySelector('[data-a=delete]').onclick = async () => {
         const msg = t(`ลบโปรเจกต์ "${p.name}"?\n\nStation ${p.stats.stations} จุด ตัวอย่างหิน ${p.stats.samples} ชิ้น และรูป ${p.stats.photos} รูปจะถูกลบถาวร ย้อนกลับไม่ได้\nถ้ายังไม่ได้ Export ให้กดยกเลิกก่อน`, `Delete project "${p.name}"?\n\n${p.stats.stations} stations, ${p.stats.samples} samples and ${p.stats.photos} photos will be deleted for good. This cannot be undone.\nIf you have not exported yet, tap Cancel first.`);
-        if (!confirm(msg)) return;
+        if (!(await confirmSheet(msg, { ok: t('ลบโปรเจกต์', 'Delete project') }))) return;
         close();
         await store.deleteProject(p.id);
         toast(t(`ลบโปรเจกต์ ${p.name} แล้ว`, `Project ${p.name} deleted`));

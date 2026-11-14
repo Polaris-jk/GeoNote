@@ -10,7 +10,7 @@ import * as xs from '../xsection.js';
 import { ensureColors, ROCK_COLORS, pickColor } from '../rockcolors.js';
 import { LITHOLOGY } from '../vocab.js';
 import { icon } from '../icons.js';
-import { setHeader, toast, openOverlay } from '../ui.js';
+import { setHeader, toast, openOverlay, confirmSheet } from '../ui.js';
 import { esc, debounce, stamp, parseNum, trim1 } from '../util.js';
 import { az3, strikeToDipDir, dipDirToStrike, norm360, cardinal } from '../geomath.js';
 import { deliver } from '../export.js';
@@ -542,7 +542,7 @@ export async function render(root, ctx) {
     if (best) openEditor(best.id);
   });
 
-  root.addEventListener('click', (e) => {
+  root.addEventListener('click', async (e) => {
     const row = e.target.closest('.xs-row');
     if (row) { openEditor(row.dataset.id); return; }
     const rk = e.target.closest('[data-rock]');
@@ -550,7 +550,7 @@ export async function render(root, ctx) {
     if (e.target.closest('#xsRetry')) { sig = null; refresh({ forceGround: true }); return; }
     if (e.target.closest('#veAuto')) { cfg.ve = 'auto'; save(); redraw(); return; }
     if (e.target.closest('#xsReset')) {
-      if (!confirm(t('ล้างการแก้ไขทั้งหมดในภาพตัดขวางนี้? (สมุดบันทึกไม่เปลี่ยน)', 'Clear every change in this cross section? (The notebook is not affected.)'))) return;
+      if (!(await confirmSheet(t('ล้างการแก้ไขทั้งหมดในภาพตัดขวางนี้? (สมุดบันทึกไม่เปลี่ยน)', 'Clear every change in this cross section? (The notebook is not affected.)'), { ok: t('ล้าง', 'Clear') }))) return;
       cfg.over = {}; cfg.contacts = {}; cfg.colors = {}; cfg.roles = {}; cfg.walls = {};
       save();
       refresh();

@@ -8,7 +8,7 @@ import * as gps from '../gps.js';
 import { coordMode, coordRows, emptyRows } from '../coords.js';
 import { LITHOLOGY, lithologyArea, WEATHERING, STRUCTURE_TYPES, COLORS, lithInfo } from '../vocab.js';
 import { icon, strikeDipSymbol } from '../icons.js';
-import { setHeader, toast } from '../ui.js';
+import { setHeader, toast, confirmSheet } from '../ui.js';
 import { openGallery } from '../gallery.js';
 import { openClino } from './clino.js';
 import { openCamera } from './camera.js';
@@ -83,7 +83,7 @@ export async function render(root, ctx, id) {
   root.innerHTML = `
   <div class="screen page station-screen">
     <section class="loc-panel" id="locPanel">
-      <h2 class="sec-h">Location <span class="fix-tag" id="locTag"></span></h2>
+      <h2 class="sec-h">${t('ตำแหน่ง', 'Location')} <span class="fix-tag" id="locTag"></span></h2>
       <p class="loc-sys" id="locSys"></p>
       <dl class="loc-rows" id="locRows"></dl>
       <div id="locProg"></div>
@@ -98,7 +98,7 @@ export async function render(root, ctx, id) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Rock / outcrop</h2>
+      <h2 class="sec-h">${t('หินและหินโผล่', 'Rock / outcrop')}</h2>
       <label class="field"><span class="lbl">Lithology</span>
         <input type="text" data-f="lithology" value="${esc(st.lithology)}" placeholder="${t('พิมพ์ชนิดหิน หรือแตะตัวเลือกด้านล่าง', 'Type the rock, or tap one below')}" autocomplete="off" autocapitalize="sentences"></label>
       <p class="geol-hint hidden" id="geolHint"></p>
@@ -114,7 +114,7 @@ export async function render(root, ctx, id) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Structure <span class="sec-note">right-hand rule</span></h2>
+      <h2 class="sec-h">${t('โครงสร้าง', 'Structure')} <span class="sec-note">right-hand rule</span></h2>
       <div id="measList"></div>
       <div class="btn-row meas-add">
         <button type="button" class="btn sensor" data-act="clino-new">${icon('clino')}${t('วัดด้วยเซนเซอร์', 'Measure with sensor')}</button>
@@ -123,13 +123,13 @@ export async function render(root, ctx, id) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Samples</h2>
+      <h2 class="sec-h">${t('ตัวอย่างหิน', 'Samples')}</h2>
       <div id="sampleList"></div>
       <button type="button" class="btn add" data-act="add-sample">${icon('plus')}Add sample</button>
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Photos <span class="sec-note" id="photoCount"></span></h2>
+      <h2 class="sec-h">${t('รูปถ่าย', 'Photos')} <span class="sec-note" id="photoCount"></span></h2>
       <div class="photo-grid" id="photoGrid"></div>
       <div class="btn-row">
         <button type="button" class="btn sensor" data-act="camera">${icon('camera')}${t('ถ่ายรูป', 'Take photo')}</button>
@@ -138,13 +138,13 @@ export async function render(root, ctx, id) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Notes</h2>
+      <h2 class="sec-h">${t('บันทึกเพิ่มเติม', 'Notes')}</h2>
       <textarea data-f="notes" rows="4" placeholder="${t('สิ่งที่สังเกตเห็น เช่น ความหนาชั้น ขนาดเม็ดตะกอน ซากดึกดำบรรพ์', 'Observations, e.g. bed thickness, grain size, fossils')}">${esc(st.notes)}</textarea>
     </section>
 
     <button type="button" class="btn-text danger" data-act="delete">${icon('trash')}${t('ลบ Station นี้', 'Delete this station')}</button>
   </div>
-  <div class="cta"><button type="button" class="btn-primary xl" data-act="save">${icon('check')}<span>SAVE STATION</span></button></div>`;
+  <div class="cta"><button type="button" class="btn-primary xl" data-act="save">${icon('check')}<span>${t('บันทึก Station', 'SAVE STATION')}</span></button></div>`;
 
   const q = (sel) => root.querySelector(sel);
 
@@ -275,10 +275,12 @@ export async function render(root, ctx, id) {
       ['check', `${shapeSVG('circle', fill, 'pt-shape sm')}Check point`],
     ];
     box.innerHTML = opts.map(([v, label]) => `<button type="button" role="radio" data-kind="${v}" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}">${label}</button>`).join('');
-    q('#kindHint').textContent = cur === 'auto'
-      ? t(`อัตโนมัติ: ตอนนี้เป็น ${typeName(now)} (${now === 'station' ? 'มีค่าวัด strike/dip แล้ว' : 'ยังไม่มีค่าวัด strike/dip'}) จุดที่วัด strike/dip เป็น Station ที่เหลือเป็น Check point · บนแผนที่ Station เป็นสี่เหลี่ยม Check point เป็นวงกลม จุดแรกและจุดสุดท้ายเป็นสามเหลี่ยม`,
-        `Auto: now a ${typeName(now)} (${now === 'station' ? 'a strike/dip is recorded' : 'no strike/dip yet'}). Points with a strike/dip are stations, the rest check points. On the map stations are squares, check points circles, and the first and last points triangles.`)
-      : t(`ตั้งเองเป็น ${typeName(now)} แตะ อัตโนมัติ ให้แอปเลือกจากค่าวัด strike/dip`, `Set by hand to ${typeName(now)}. Tap Auto to let the app decide from the strike/dip.`);
+    // one short line; the full rule is behind the ⓘ button
+    q('#kindHint').innerHTML = `<span>${cur === 'auto'
+      ? t(`อัตโนมัติ: ตอนนี้เป็น ${typeName(now)}`, `Auto: now a ${typeName(now)}`)
+      : t(`ตั้งเองเป็น ${typeName(now)}`, `Set by hand: ${typeName(now)}`)}</span>
+      <button type="button" class="info-btn" data-act="kind-info" aria-expanded="false" aria-label="${t('อธิบายชนิดจุด', 'About point types')}">${icon('info')}</button>
+      <span class="kind-more" hidden>${t('จุดที่วัด strike/dip แล้วเป็น Station ที่เหลือเป็น Check point เลือกเองได้ หรือให้แอปเลือกอัตโนมัติ บนแผนที่ Station เป็นสี่เหลี่ยม Check point เป็นวงกลม จุดแรกและจุดสุดท้ายของแนวเดินเป็นสามเหลี่ยม', 'Points with a strike/dip are stations, the rest check points; choose by hand or let the app decide. On the map stations are squares, check points circles, and the first and last points of the walk triangles.')}</span>`;
   }
 
   // ---------- lithology ----------
@@ -512,10 +514,14 @@ export async function render(root, ctx, id) {
       renderMeasurements();
       root.querySelector(`.meas[data-i="${st.measurements.length - 1}"] [data-m=strike]`)?.focus();
       touch();
+    } else if (act === 'kind-info') {
+      const more = q('#kindHint .kind-more');
+      more.hidden = !more.hidden;
+      btn.setAttribute('aria-expanded', String(!more.hidden));
     } else if (act === 'rm-meas') {
       const i = Number(btn.closest('.meas').dataset.i);
       const m = st.measurements[i];
-      if ((m.strike != null || m.dip != null) && !confirm(t('ลบการวัดนี้?', 'Delete this measurement?'))) return;
+      if ((m.strike != null || m.dip != null) && !(await confirmSheet(t('ลบการวัดนี้?', 'Delete this measurement?'), { ok: t('ลบ', 'Delete') }))) return;
       st.measurements.splice(i, 1);
       renderMeasurements();
       touch();
@@ -526,7 +532,7 @@ export async function render(root, ctx, id) {
       touch();
     } else if (act === 'rm-sample') {
       const i = Number(btn.closest('.sample').dataset.i);
-      if (!confirm(t(`ลบตัวอย่าง ${st.samples[i].id}?`, `Delete sample ${st.samples[i].id}?`))) return;
+      if (!(await confirmSheet(t(`ลบตัวอย่าง ${st.samples[i].id}?`, `Delete sample ${st.samples[i].id}?`), { ok: t('ลบ', 'Delete') }))) return;
       st.samples.splice(i, 1);
       renderSamples();
       touch();
@@ -551,7 +557,7 @@ export async function render(root, ctx, id) {
       location.hash = openedAsNew ? '#/gps' : `#/station/${st.id}`;
     } else if (act === 'delete') {
       const n = st.photoIds.length;
-      if (!confirm(t(`ลบ ${st.code}${n ? ` และรูป ${n} รูป` : ''}? ย้อนกลับไม่ได้`, `Delete ${st.code}${n ? ` and its ${n} photo${n > 1 ? 's' : ''}` : ''}? This cannot be undone.`))) return;
+      if (!(await confirmSheet(t(`ลบ ${st.code}${n ? ` และรูป ${n} รูป` : ''}? ย้อนกลับไม่ได้`, `Delete ${st.code}${n ? ` and its ${n} photo${n > 1 ? 's' : ''}` : ''}? This cannot be undone.`), { ok: t('ลบ', 'Delete') }))) return;
       discarded = true;
       autosave.cancel();
       gpsCtl.abort();

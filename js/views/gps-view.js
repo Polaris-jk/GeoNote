@@ -82,7 +82,7 @@ export async function render(root) {
   </div>
   <div class="cta cta-2">
     <button type="button" class="btn-secondary" id="btnLocate">${icon('locate')}<span>${t('ดูตำแหน่ง', 'Locate')}</span></button>
-    <button type="button" class="btn-primary" id="btnNew">${icon('pin')}<span>NEW STATION</span></button>
+    <button type="button" class="btn-primary" id="btnNew">${icon('pin')}<span>${t('Station ใหม่', 'NEW STATION')}</span></button>
   </div>`;
 
   const el = (id) => root.querySelector('#' + id);

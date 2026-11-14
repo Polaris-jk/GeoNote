@@ -134,15 +134,58 @@ export function createMap(el, { interactive = true } = {}) {
   if (interactive) L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
   const stationLayer = L.layerGroup().addTo(map);
+  let markers = []; // { mk, n } — every located station
+  let route = [];
   let bounds = null;
   let me = null;
   let meAcc = null;
   let centered = false;
 
+  // Labels by zoom: far out only the symbols, then the station code, close in the code, grid
+  // reference and rock. Labels that would overlap are hidden, newer stations first kept.
+  const zoomClass = () => {
+    const z = map.getZoom();
+    el.classList.toggle('lbl-z0', z < 12);
+    el.classList.toggle('lbl-z1', z >= 12 && z < 16);
+  };
+  // Only the pins in (and a little around) the view are on the map: a big project stays quick.
+  function cull() {
+    const view = map.getBounds().pad(0.6);
+    for (const m of markers) {
+      const inside = view.contains(m.mk.getLatLng());
+      if (inside && !stationLayer.hasLayer(m.mk)) stationLayer.addLayer(m.mk);
+      else if (!inside && stationLayer.hasLayer(m.mk)) stationLayer.removeLayer(m.mk);
+    }
+  }
+  function declutter() {
+    const box = el.getBoundingClientRect();
+    const placed = [];
+    const shown = markers.filter((m) => stationLayer.hasLayer(m.mk)).sort((a, b) => b.n - a.n);
+    for (const m of shown) {
+      const icon = m.mk.getElement();
+      const lbl = icon?.querySelector('.st-lbl');
+      if (!lbl) continue;
+      icon.classList.remove('lbl-off');
+      const r = lbl.getBoundingClientRect();
+      if (!r.width || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
+      const hit = placed.some((q) => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1);
+      if (hit) icon.classList.add('lbl-off');
+      else placed.push(r);
+    }
+  }
+  let tidyFrame = 0;
+  let dead = false;
+  const tidy = () => {
+    cancelAnimationFrame(tidyFrame);
+    tidyFrame = requestAnimationFrame(() => { if (!dead) { zoomClass(); cull(); declutter(); } });
+  };
+  map.on('zoomend moveend resize', tidy);
+
   return {
     map,
     setStations(list, onOpen) {
       stationLayer.clearLayers();
+      markers = [];
       const pts = [];
       const ends = walkEnds(list);
       for (const st of list) {
@@ -156,10 +199,10 @@ export function createMap(el, { interactive = true } = {}) {
             e.popup.getElement()?.querySelector('[data-open]')?.addEventListener('click', () => onOpen(st));
           });
         }
-        mk.addTo(stationLayer);
+        markers.push({ mk, n: st.number || 0 });
       }
       // join the stations in the order they were recorded
-      const route = list.filter((st) => st.location).sort((x, y) => x.createdAt - y.createdAt)
+      route = list.filter((st) => st.location).sort((x, y) => x.createdAt - y.createdAt)
         .map((st) => [st.location.lat, st.location.lon]);
       if (route.length > 1) {
         // smoothFactor 0: keep every station as a corner of the line
@@ -167,6 +210,9 @@ export function createMap(el, { interactive = true } = {}) {
         L.polyline(route, { className: 'route-line', interactive: false, smoothFactor: 0 }).addTo(stationLayer);
       }
       bounds = pts.length ? L.latLngBounds(pts) : null;
+      zoomClass();
+      cull();
+      tidy();
     },
     hasStations: () => !!bounds,
     fitStations(maxZoom = 17) {
@@ -205,6 +251,8 @@ export function createMap(el, { interactive = true } = {}) {
     invalidate() { map.invalidateSize(false); },
     destroy() {
       job++;
+      dead = true;
+      cancelAnimationFrame(tidyFrame);
       offUnsub();
       window.removeEventListener('online', onNet);
       window.removeEventListener('offline', onNet);

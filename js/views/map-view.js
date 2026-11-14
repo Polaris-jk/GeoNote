@@ -48,7 +48,7 @@ export async function render(root, ctx) {
   const used = new Set(list.filter((s) => s.location).map((s) => shapeOf(s, ends)));
   const kinds = ['square', 'circle', 'tri'].filter((k) => used.has(k));
   if (entries.length) {
-    let open = store.getSettings().legendOpen !== false;
+    let open = store.getSettings().legendOpen === true; // folded until it is opened once (v1.6)
     const paint = () => {
       lg.classList.toggle('closed', !open);
       lg.innerHTML = `<button type="button" class="lg-head" aria-expanded="${open}">${t('สัญลักษณ์สีหิน', 'Rock colours')}<span>${open ? '−' : '+'}</span></button>

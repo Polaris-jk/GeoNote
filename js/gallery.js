@@ -7,7 +7,7 @@
 // (`onDelete` given), a delete button.
 
 import * as store from './store.js';
-import { openOverlay, toast } from './ui.js';
+import { openOverlay, toast, confirmSheet } from './ui.js';
 import { icon } from './icons.js';
 import { esc } from './util.js';
 import { az3, cardinal } from './geomath.js';
@@ -32,7 +32,6 @@ export async function openGallery(st, startId, { onDelete } = {}) {
   let i = Math.max(0, metas.findIndex((p) => p.id === startId));
   let cache = new Map(); // photo id → { file, url } | Promise
   let animating = false;
-  let popped = false;
 
   const { el, close } = openOverlay(`<div class="lightbox" role="dialog" aria-label="${t('รูปของ', 'Photos of')} ${esc(st.code)}">
       <div class="lb-stage">
@@ -56,16 +55,13 @@ export async function openGallery(st, startId, { onDelete } = {}) {
       for (const v of cache.values()) if (v && v.url) URL.revokeObjectURL(v.url);
       cache = new Map();
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('popstate', onPop);
-      // closed by a swipe or Esc: drop the history entry added when the viewer opened
-      if (!popped && history.state && history.state.lodestarViewer) history.back();
     },
     onClick: async (e, closeIt) => {
       const b = e.target.closest('[data-lb]');
       if (!b || b.disabled) return;
       const act = b.dataset.lb;
       if (act === 'del' && onDelete) {
-        if (!confirm(t('ลบรูปนี้? ย้อนกลับไม่ได้', 'Delete this photo? This cannot be undone.'))) return;
+        if (!(await confirmSheet(t('ลบรูปนี้? ย้อนกลับไม่ได้', 'Delete this photo? This cannot be undone.'), { ok: t('ลบรูป', 'Delete') }))) return;
         await onDelete(metas[i].id);
         toast(t('ลบรูปแล้ว', 'Photo deleted'));
         metas = await store.listPhotos(st);
@@ -86,10 +82,7 @@ export async function openGallery(st, startId, { onDelete } = {}) {
     },
   });
 
-  // the phone's Back button / gesture closes the viewer instead of leaving the page
-  history.pushState({ lodestarViewer: true }, '');
-  function onPop() { popped = true; close(); }
-  window.addEventListener('popstate', onPop);
+  // the phone's Back button / gesture closes the viewer (openOverlay handles it, see ui.js)
 
   const box = el.querySelector('.lightbox');
   const stage = el.querySelector('.lb-stage');

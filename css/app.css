@@ -1,7 +1,8 @@
 /* GeoNote — geological field notebook with GPS.
    Colour themes are chosen in Settings → ธีมสี. "geonote" (the default) follows the app icon:
-   paper white with slate-navy ink and earth tones. "dark" stays true black so OLED pixels switch
-   off; "sun" is black-on-white for glare. Map symbols always use field-book yellow (--map-ink). */
+   paper white with slate-navy ink and earth tones. "dark" (Night) stays true black so OLED pixels
+   switch off. The other themes (v1.7) are at the end of this file. Map symbols always use
+   field-book yellow (--map-ink). */
 
 :root {
   --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -25,110 +26,54 @@
   --paper-img: none;
   --paper-size: auto;
   --paper-attach: local;
+  --paper-pos: 0 0;
   --map-filter: none;
+  /* v1.7: text on the top and tab bars (for bars darker or brighter than the page), the tab bar's
+     own fill and top line, a heading typeface, a shade inside the screen, a glow on big numbers */
+  --bar-text: var(--text);
+  --bar-text-2: var(--text-2);
+  --bar-text-3: var(--text-3);
+  --bar-press: var(--raise-2);
+  --tab-text: var(--bar-text);
+  --tab-text-2: var(--bar-text-2);
+  --tab-text-3: var(--bar-text-3);
+  --tab-press: var(--bar-press);
+  --tab-bg: var(--bar);
+  --tab-edge: 1px solid var(--rule);
+  --display: var(--font);
+  --display-w: 600;
+  --view-shade: none;
+  --num-glow: none;
+  --fill-ink: var(--accent-ink);
+  --cta-bg: linear-gradient(to bottom, transparent, var(--bg) 40%);
 }
 
-/* GeoNote: paper white, slate navy, sand and river blue (from the app icon) */
+/* GeoNote: the app icon's colours: cream page, slate, sand and river blue */
 :root, [data-theme='geonote'] {
-  --bg: #f8f7f3;
-  --raise: #efece5;
-  --raise-2: #e5e0d6;
-  --rule: #ddd6c9;
-  --rule-strong: #8f8a80;
-  --text: #172b3a;
-  --text-2: #3d5163;
-  --text-3: #6f7a82;
-  --accent: #2e4a62;
+  --bg: #f7f5ef;
+  --raise: #eeebe3;
+  --raise-2: #e4dfd4;
+  --rule: #ddd6c8;
+  --rule-strong: #8b8880;
+  --text: #1f3440;
+  --text-2: #3e5460;
+  --text-3: #627279;
+  --accent: #34505e;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(201, 162, 126, 0.28);
-  --sym: #8a5a34;
+  --accent-soft: rgba(196, 168, 140, 0.3);
+  --sym: #93653b;
   --good: #3f7a4f;
-  --fair: #a86a1f;
+  --fair: #a0661c;
   --bad: #b3432c;
-  --info: #3f739a;
-  --chip: rgba(248, 247, 243, 0.94);
-  --focus: #2e4a62;
-  --tab-on: #2e4a62;
-  --btn-edge: #cfc7b8;
+  --info: #4f7b8b;
+  --chip: rgba(247, 245, 239, 0.94);
+  --focus: #34505e;
+  --tab-on: #34505e;
+  --btn-edge: #cfc6b6;
   color-scheme: light;
 }
 
-/* หินทราย: warm sandstone beige with terracotta */
-[data-theme='sandstone'] {
-  --bg: #f6efe4;
-  --raise: #eee3d3;
-  --raise-2: #e4d5c0;
-  --rule: #dccbb3;
-  --rule-strong: #94806a;
-  --text: #3a2a1e;
-  --text-2: #5c4636;
-  --text-3: #85705f;
-  --accent: #b0532c;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(176, 83, 44, 0.16);
-  --sym: #8c3f1f;
-  --good: #4f7a3e;
-  --fair: #a8681a;
-  --bad: #b23a2a;
-  --info: #3d6e8f;
-  --chip: rgba(246, 239, 228, 0.94);
-  --focus: #b0532c;
-  --tab-on: #b0532c;
-  --btn-edge: #d6c3a8;
-  color-scheme: light;
-}
-
-/* ป่าเขา: pale sage with moss green */
-[data-theme='moss'] {
-  --bg: #f3f4ee;
-  --raise: #e8ebe1;
-  --raise-2: #dde1d3;
-  --rule: #d2d7c6;
-  --rule-strong: #858c78;
-  --text: #1f2a1f;
-  --text-2: #3e4b3c;
-  --text-3: #6b7566;
-  --accent: #4e6b3a;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(78, 107, 58, 0.15);
-  --sym: #6b5428;
-  --good: #3f7a4f;
-  --fair: #a86a1f;
-  --bad: #b3432c;
-  --info: #3f739a;
-  --chip: rgba(243, 244, 238, 0.94);
-  --focus: #4e6b3a;
-  --tab-on: #4e6b3a;
-  --btn-edge: #c9cfba;
-  color-scheme: light;
-}
-
-/* บะซอลต์: dark slate with sand (dark, softer than true black) */
-[data-theme='basalt'] {
-  --bg: #1b2229;
-  --raise: #232c35;
-  --raise-2: #2c3742;
-  --rule: #354350;
-  --rule-strong: #5b6b78;
-  --text: #ece6da;
-  --text-2: #b9b2a5;
-  --text-3: #8a8479;
-  --accent: #d6b48a;
-  --accent-ink: #1b2229;
-  --accent-soft: rgba(214, 180, 138, 0.16);
-  --sym: #e3c08f;
-  --good: #6cc38f;
-  --fair: #e0a64a;
-  --bad: #f07a63;
-  --info: #7fb4dc;
-  --chip: rgba(27, 34, 41, 0.86);
-  --focus: #d6b48a;
-  --tab-on: #d6b48a;
-  --btn-edge: transparent;
-  color-scheme: dark;
-}
-
-/* กลางคืน: true black for OLED battery saving, field-book yellow */
+/* Night: true black for OLED battery saving, field-book yellow. Only in the header button (with Sunlight) */
 [data-theme='dark'] {
   --bg: #000000;
   --raise: #101213;
@@ -137,7 +82,7 @@
   --rule-strong: #4c5254;
   --text: #ecebe3;
   --text-2: #a8aaa3;
-  --text-3: #74776f;
+  --text-3: #868981;
   --accent: #f5c933;
   --accent-ink: #1a1500;
   --accent-soft: rgba(245, 201, 51, 0.14);
@@ -153,7 +98,7 @@
   color-scheme: dark;
 }
 
-/* กลางแดด: black on white for glare */
+/* Sunlight: black on white for glare. Only in the header button (with Night), not in Settings */
 [data-theme='sun'] {
   --bg: #ffffff;
   --raise: #f2f2ee;
@@ -178,208 +123,7 @@
   color-scheme: light;
 }
 
-/* ---------- special themes (v1.3) ---------- */
 
-/* สมุดสนาม: yellow all-weather field-book paper, 5 mm grid, dark olive cover */
-[data-theme='fieldbook'] {
-  --bg: #f2e8b6;
-  --raise: #ebdf9f;
-  --raise-2: #e2d48a;
-  --rule: #d3c37a;
-  --rule-strong: #7d7040;
-  --text: #1f241b;
-  --text-2: #3e4433;
-  --text-3: #626448;
-  --accent: #33402a;
-  --accent-ink: #f2e8b6;
-  --accent-soft: rgba(51, 64, 42, 0.14);
-  --sym: #a33a1c;
-  --good: #2f6b36;
-  --fair: #855600;
-  --bad: #a3301c;
-  --info: #2c5f86;
-  --chip: rgba(242, 232, 182, 0.94);
-  --focus: #33402a;
-  --tab-on: #33402a;
-  --btn-edge: transparent;
-  --bar-edge: 2px solid #33402a;
-  --paper-img: linear-gradient(rgba(60, 90, 64, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(60, 90, 64, 0.15) 1px, transparent 1px);
-  --paper-size: 18px 18px;
-  color-scheme: light;
-}
-
-/* แผนที่ภูมิประเทศ: a topographic sheet, brown contour lines, blue water */
-[data-theme='topo'] {
-  --bg: #f8f4ea;
-  --raise: #f0e9d9;
-  --raise-2: #e7dec9;
-  --rule: #dccfb4;
-  --rule-strong: #8c7558;
-  --text: #2b2118;
-  --text-2: #4f3f30;
-  --text-3: #72624f;
-  --accent: #94512a;
-  --accent-ink: #fffaf0;
-  --accent-soft: rgba(148, 81, 42, 0.14);
-  --sym: #1f6aa5;
-  --good: #3f7a3a;
-  --fair: #9a5f0c;
-  --bad: #b03a2e;
-  --info: #1f6aa5;
-  --chip: rgba(248, 244, 234, 0.94);
-  --focus: #94512a;
-  --tab-on: #94512a;
-  --btn-edge: transparent;
-  --bar-edge: 2px solid #b78456;
-  --paper-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' fill='none' stroke='%238c5a2b' stroke-opacity='0.2'%3E%3Cpath d='M0 16Q60 2 120 16T240 16'/%3E%3Cpath d='M0 44Q30 58 60 44T120 44T180 44T240 44'/%3E%3Cpath stroke-width='2' stroke-opacity='0.3' d='M0 74Q60 92 120 74T240 74'/%3E%3Cpath d='M0 104Q20 94 40 104T80 104T120 104T160 104T200 104T240 104'/%3E%3C/svg%3E");
-  --paper-size: 240px 120px;
-  color-scheme: light;
-}
-
-/* พิมพ์เขียว: blueprint sheet with a white drafting grid */
-[data-theme='blueprint'] {
-  --bg: #14365c;
-  --raise: #1a426d;
-  --raise-2: #214e7e;
-  --rule: #2f5f91;
-  --rule-strong: #7096c0;
-  --text: #eef4fb;
-  --text-2: #c7d8ea;
-  --text-3: #93afcc;
-  --accent: #eef4fb;
-  --accent-ink: #14365c;
-  --accent-soft: rgba(238, 244, 251, 0.14);
-  --sym: #ffd166;
-  --good: #7fd1a6;
-  --fair: #ffd166;
-  --bad: #ff8a7a;
-  --info: #9fd3ff;
-  --chip: rgba(20, 54, 92, 0.88);
-  --focus: #ffd166;
-  --tab-on: #ffffff;
-  --btn-edge: transparent;
-  --bar-edge: 1px solid rgba(238, 244, 251, 0.4);
-  --paper-img: linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  --paper-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
-  color-scheme: dark;
-}
-
-/* รุ่งอรุณ: Rosé Pine Dawn (rosepinetheme.com), a band of rock layers under the header */
-[data-theme='dawn'] {
-  --bg: #faf4ed;
-  --raise: #f2e9e1;
-  --raise-2: #e6ddd6;
-  --rule: #dfdad9;
-  --rule-strong: #9893a5;
-  --text: #575279;
-  --text-2: #625e80;
-  --text-3: #736f8e;
-  --accent: #286983;
-  --accent-ink: #faf4ed;
-  --accent-soft: rgba(40, 105, 131, 0.13);
-  --sym: #b4637a;
-  --good: #3f7f66;
-  --fair: #ad6d14;
-  --bad: #b4637a;
-  --info: #286983;
-  --chip: rgba(250, 244, 237, 0.94);
-  --focus: #907aa9;
-  --tab-on: #286983;
-  --btn-edge: transparent;
-  --bar: linear-gradient(180deg, #f2e9e1, #faf4ed);
-  --bar-edge: 0 solid transparent;
-  --bar-band: linear-gradient(#d7827e 0 20%, #ea9d34 20% 40%, #56949f 40% 60%, #907aa9 60% 80%, #286983 80% 100%);
-  --bar-band-h: 5px;
-  --accent-fill: linear-gradient(120deg, #286983, #3b7f96);
-  color-scheme: light;
-}
-
-/* แสงเหนือ: Nord (nordtheme.com), aurora gradients on buttons and under the header */
-[data-theme='aurora'] {
-  --bg: #2e3440;
-  --raise: #3b4252;
-  --raise-2: #434c5e;
-  --rule: #4c566a;
-  --rule-strong: #67728a;
-  --text: #eceff4;
-  --text-2: #d8dee9;
-  --text-3: #9ca6b9;
-  --accent: #88c0d0;
-  --accent-ink: #2e3440;
-  --accent-soft: rgba(136, 192, 208, 0.16);
-  --sym: #ebcb8b;
-  --good: #a3be8c;
-  --fair: #d08770;
-  --bad: #bf616a;
-  --info: #81a1c1;
-  --chip: rgba(46, 52, 64, 0.88);
-  --focus: #88c0d0;
-  --tab-on: #88c0d0;
-  --btn-edge: transparent;
-  --bar-edge: 0 solid transparent;
-  --bar-band: linear-gradient(90deg, #a3be8c, #8fbcbb, #88c0d0, #b48ead);
-  --bar-band-h: 3px;
-  --accent-fill: linear-gradient(120deg, #8fbcbb, #88c0d0 45%, #b48ead);
-  --paper-img: radial-gradient(120% 60% at 12% -12%, rgba(163, 190, 140, 0.14), transparent 60%), radial-gradient(120% 60% at 92% -16%, rgba(180, 142, 173, 0.16), transparent 60%);
-  --paper-size: 100% 100%;
-  --paper-attach: scroll;
-  color-scheme: dark;
-}
-
-/* มอคค่า: Catppuccin Mocha (catppuccin.com), pastel mauve to pink */
-[data-theme='mocha'] {
-  --bg: #1e1e2e;
-  --raise: #313244;
-  --raise-2: #3a3c50;
-  --rule: #45475a;
-  --rule-strong: #6c7086;
-  --text: #cdd6f4;
-  --text-2: #bac2de;
-  --text-3: #9399b2;
-  --accent: #cba6f7;
-  --accent-ink: #1e1e2e;
-  --accent-soft: rgba(203, 166, 247, 0.16);
-  --sym: #f9e2af;
-  --good: #a6e3a1;
-  --fair: #fab387;
-  --bad: #f38ba8;
-  --info: #89b4fa;
-  --chip: rgba(24, 24, 37, 0.88);
-  --focus: #f5c2e7;
-  --tab-on: #cba6f7;
-  --btn-edge: transparent;
-  --bar: #181825;
-  --bar-edge: 1px solid #313244;
-  --accent-fill: linear-gradient(120deg, #cba6f7, #f5c2e7);
-  color-scheme: dark;
-}
-
-/* แสงแดงกลางคืน: only red light, to keep night vision; the map turns red too */
-[data-theme='redlight'] {
-  --bg: #000000;
-  --raise: #140303;
-  --raise-2: #210606;
-  --rule: #3a0c0c;
-  --rule-strong: #73201b;
-  --text: #ff5a4f;
-  --text-2: #d8443b;
-  --text-3: #b23a32;
-  --accent: #e0352b;
-  --accent-ink: #000000;
-  --accent-soft: rgba(224, 53, 43, 0.16);
-  --sym: #ff5a4f;
-  --good: #ff8a7a;
-  --fair: #d0463c;
-  --bad: #9e2a22;
-  --info: #ff7469;
-  --chip: rgba(0, 0, 0, 0.82);
-  --focus: #ff5a4f;
-  --tab-on: #ff5a4f;
-  --btn-edge: transparent;
-  --map-ink: #ff5a4f;
-  --map-filter: grayscale(1) brightness(0.62) sepia(1) saturate(5) hue-rotate(-38deg);
-  color-scheme: dark;
-}
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -427,12 +171,14 @@ p { margin: 0; }
   z-index: 20;
 }
 .topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--bar-band-h); background: var(--bar-band); pointer-events: none; }
+.topbar, .tp .tp-bar { --text: var(--bar-text); --text-2: var(--bar-text-2); --text-3: var(--bar-text-3); --raise-2: var(--bar-press); color: var(--text); }
+.tabbar, .tp .tp-tab { --text: var(--tab-text); --text-2: var(--tab-text-2); --text-3: var(--tab-text-3); --raise-2: var(--tab-press); color: var(--text); }
 .tb-side { display: flex; align-items: center; min-width: 0; }
 .tb-side.right { justify-content: flex-end; }
 .tb-title { text-align: center; min-width: 0; }
 
 .brand { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.brand b { font-family: var(--font); font-weight: 600; font-size: 19px; letter-spacing: 0.01em; }
+.brand b { font-family: var(--display); font-weight: var(--display-w); font-size: 19px; letter-spacing: 0.01em; }
 .brand small { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text-3); max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.brand { color: inherit; border-radius: 10px; padding: 2px 10px; }
 a.brand:active { background: var(--raise-2); }
@@ -448,15 +194,16 @@ a.brand:active { background: var(--raise-2); }
 .save-state.error { color: var(--bad); }
 
 main#view { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; position: relative;
-  background-color: var(--bg); background-image: var(--paper-img); background-size: var(--paper-size); background-attachment: var(--paper-attach); }
+  background-color: var(--bg); background-image: var(--paper-img); background-size: var(--paper-size); background-attachment: var(--paper-attach);
+  background-position: var(--paper-pos); box-shadow: var(--view-shade); }
 main#view:focus { outline: none; }
 
 .tabbar {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--bar);
-  border-top: 1px solid var(--rule);
+  background: var(--tab-bg);
+  border-top: var(--tab-edge);
   /* sit low, like v0.4 in the browser: only part of the home-indicator area is kept free */
   padding-bottom: max(2px, calc(var(--safe-b) - 18px));
   z-index: 20;
@@ -514,7 +261,7 @@ main#view:focus { outline: none; }
   min-height: 54px; padding: 0 20px;
   border: 2px solid var(--btn-edge);
   border-radius: var(--r-lg);
-  background: var(--accent-fill); color: var(--accent-ink);
+  background: var(--accent-fill); color: var(--fill-ink);
   font-size: 16px; font-weight: 600; letter-spacing: 0.06em;
 }
 .btn-primary .i { stroke-width: 2.1; }
@@ -534,7 +281,7 @@ main#view:focus { outline: none; }
   position: sticky; bottom: 0; z-index: 10;
   max-width: 620px; margin: 0 auto;
   padding: 18px 16px 14px;
-  background: linear-gradient(to bottom, transparent, var(--bg) 40%);
+  background: var(--cta-bg);
 }
 .view-station .cta, .view-stationEdit .cta, .view-summary .cta, .view-projects .cta { padding-bottom: calc(14px + var(--safe-b)); }
 
@@ -776,7 +523,6 @@ textarea:focus { background-image: repeating-linear-gradient(to bottom, transpar
   background-size: 40px 40px;
 }
 [data-mode='dark'] .leaflet-tile-pane { filter: brightness(0.74) saturate(0.85) contrast(1.05); }
-[data-theme='redlight'] .leaflet-container { filter: var(--map-filter); }
 .leaflet-container .leaflet-control-attribution { background: var(--chip); color: var(--text-3); font-size: 10px; padding: 1px 6px; border-top-left-radius: 6px; }
 .leaflet-container .leaflet-control-attribution a { color: var(--text-2); }
 .leaflet-container .leaflet-control-scale-line { background: var(--chip); border-color: var(--text-2); color: var(--text); font-family: var(--mono); font-size: 11px; text-shadow: none; }
@@ -1278,7 +1024,7 @@ body:has(#overlay .lightbox) #toast { top: calc(var(--safe-t) + 16px); bottom: a
 .theme-card[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
 .tp {
   position: relative; display: block; height: 96px; border-radius: 9px; overflow: hidden;
-  background-color: var(--bg); background-image: var(--paper-img); background-size: var(--paper-size);
+  background-color: var(--bg); background-image: var(--paper-img); background-size: var(--paper-size); background-position: var(--paper-pos);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 .tp i { position: absolute; display: block; }
@@ -1288,7 +1034,7 @@ body:has(#overlay .lightbox) #toast { top: calc(var(--safe-t) + 16px); bottom: a
 .tp .tp-l1 { left: 10px; top: 32px; width: 58%; height: 5px; border-radius: 3px; background: var(--text); }
 .tp .tp-l2 { left: 10px; top: 42px; width: 36%; height: 4px; border-radius: 2px; background: var(--text-3); }
 .tp .tp-btn { left: 10px; right: 10px; top: 54px; height: 16px; border-radius: 6px; background: var(--accent-fill); }
-.tp .tp-tab { left: 0; right: 0; bottom: 0; height: 17px; display: flex; align-items: center; justify-content: space-around; background: var(--bar); border-top: 1px solid var(--rule); }
+.tp .tp-tab { left: 0; right: 0; bottom: 0; height: 17px; display: flex; align-items: center; justify-content: space-around; background: var(--tab-bg); border-top: var(--tab-edge); }
 .tp .tp-tab i { position: static; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); opacity: 0.6; }
 .tp .tp-tab i.on { background: var(--tab-on); opacity: 1; }
 .theme-card b { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1.3; }
@@ -1334,7 +1080,6 @@ body:has(#overlay .lightbox) #toast { top: calc(var(--safe-t) + 16px); bottom: a
 .xs-scroll canvas { display: block; max-width: none; }
 .xs-box.busy canvas { opacity: 0.5; }
 .xs-box.busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid var(--rule-strong); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
-[data-theme='redlight'] .xs-box { filter: var(--map-filter); }
 .xs-status { font-size: 13px; line-height: 1.55; color: var(--text-2); }
 .xs-status .i { display: inline-block; width: 16px; height: 16px; margin-right: 2px; vertical-align: -3px; color: var(--good); }
 .xs-status.warn { color: var(--fair); }
@@ -1421,3 +1166,582 @@ input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--
 .xs-disclaimer { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 6px; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--fair) 50%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--fair) 8%, transparent); font-size: 13px; line-height: 1.5; color: var(--text-2); }
 .xs-disclaimer .i { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--fair); }
 .xs-rock .xs-role { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; font-style: normal; font-size: 11px; font-weight: 500; line-height: 1.5; color: var(--accent); vertical-align: 1px; }
+
+/* =====================================================================================
+   v1.6 — smoother and easier to use
+   ===================================================================================== */
+
+/* screen changes (js/app.js animated()): the screen area moves, header and tab bar stay */
+@supports (view-transition-name: none) {
+  main#view { view-transition-name: screen; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(screen) { animation: none; }
+  ::view-transition-old(screen) { animation: vt-fade-out 0.14s ease-in both; }
+  ::view-transition-new(screen) { animation: vt-fade-in 0.18s ease-out both; }
+  html[data-nav='in'] ::view-transition-new(screen) { animation: vt-from-right 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html[data-nav='out'] ::view-transition-old(screen) { animation: vt-to-right 0.2s ease-in both; }
+  html[data-nav='out'] ::view-transition-new(screen) { animation: vt-fade-in 0.16s ease-out both; }
+}
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-from-right { from { opacity: 0; transform: translateX(28px); } }
+@keyframes vt-to-right { to { opacity: 0; transform: translateX(28px); } }
+
+/* sheets slide up over a darkening screen; buttons give way a little when pressed */
+.scrim { animation: scrim-in 0.2s ease-out; }
+@keyframes scrim-in { from { opacity: 0; } }
+.sheet { animation: sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.btn, .seg button, .x-item, .theme-card, .st-chip, .icon-btn { transition: transform 0.08s ease-out, background-color 0.12s; }
+.btn:active, .seg button:active, .theme-card:active, .st-chip:active { transform: scale(0.97); }
+.icon-btn:active { transform: scale(0.92); }
+
+/* asking before deleting (ui.js confirmSheet) — above any open sheet */
+#confirm { position: fixed; inset: 0; z-index: 2500; display: none; }
+#confirm.open { display: grid; place-items: end center; }
+.cf-box {
+  position: relative; width: min(calc(100% - 24px), 460px);
+  margin-bottom: calc(12px + var(--safe-b)); padding: 18px 16px 14px;
+  background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 20px;
+  box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.55);
+  animation: cf-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes cf-in { from { opacity: 0; transform: translateY(24px); } }
+.cf-head { font-size: 17px; font-weight: 600; line-height: 1.45; }
+.cf-body { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.cf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.cf-btns .btn { min-height: 48px; }
+.cf-danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+.cf-ok { background: var(--accent-fill); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+@media (min-width: 700px) { #confirm.open { place-items: center; } .cf-box { margin-bottom: 0; } }
+
+/* a new version is ready (js/app.js showUpdateBar) */
+#updBar {
+  position: fixed; left: 50%; bottom: calc(var(--safe-b) + 74px); z-index: 2800;
+  display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 4px 4px 4px 14px; border-radius: 14px;
+  background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%); animation: upd-in 0.25s ease-out;
+}
+@keyframes upd-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+#updBar .upd-go { min-height: 40px; margin-left: 6px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--accent-fill); color: var(--accent-ink); font-weight: 600; }
+#updBar .upd-x { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; }
+#updBar .upd-x .i { width: 18px; height: 18px; }
+
+/* messages sit above the buttons at the bottom, clear of the header */
+#toast { top: auto; bottom: calc(var(--safe-b) + 150px); transform: translate(-50%, 12px); }
+#toast.show { transform: translate(-50%, 0); }
+.tabbar.hide ~ #toast, body:has(.tabbar.hide) #toast { bottom: calc(var(--safe-b) + 96px); }
+body:has(#overlay .cam) #toast { bottom: auto; }
+body:has(#overlay.open .sheet) #toast { top: calc(var(--safe-t) + 16px); bottom: auto; }
+
+/* things to tap are at least about 44 px */
+.pill, .pill-select { min-height: 44px; }
+.pill-select select { min-height: 42px; }
+@media (max-height: 700px) { .view-gps .coord-head .pill, .view-gps .coord-head .pill-select { min-height: 40px; } .view-gps .pill-select select { min-height: 38px; } }
+.map-legend .lg-head { min-height: 44px; }
+a.brand { min-height: 44px; justify-content: center; }
+.seg button { min-height: 44px; }
+.btn.sm, .link-btn, .st-chip, .chip, .info-btn, .btn-text { position: relative; }
+.btn.sm::after, .chip::after, .btn-text::after { content: ''; position: absolute; inset: -4px -2px; }
+.info-btn::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; }
+.link-btn::after { content: ''; position: absolute; inset: -12px -6px; }
+.st-chip::after { content: ''; position: absolute; inset: -3px -2px; }
+
+/* station form: one line under "point type", the rule behind ⓘ */
+#kindHint { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.info-btn { width: 40px; height: 40px; margin: -10px 0 -10px -4px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); }
+.info-btn .i { width: 18px; height: 18px; }
+.info-btn[aria-expanded='true'] { color: var(--accent); }
+.kind-more { flex-basis: 100%; margin-top: 4px; }
+
+/* stations list: grouped by day, rock tiles, chips to show one rock */
+.st-list li.st-day {
+  position: sticky; top: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 2px 6px; background: var(--bg);
+  font-size: 14px; font-weight: 600; color: var(--text-2);
+}
+.st-list li.st-day small { font-size: 12px; font-weight: 500; color: var(--text-3); }
+.st-list li.sw-item { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+.st-thumb.none { background: color-mix(in srgb, var(--rk, var(--raise)) 22%, var(--raise)); }
+.st-thumb .pt-shape.tile { width: 26px; height: 26px; }
+.st-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 8px; scrollbar-width: none; }
+.st-chips::-webkit-scrollbar { display: none; }
+.st-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 20px; background: transparent; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.st-chip i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #000; }
+.st-chip small { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.st-chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.st-chip[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
+
+/* map: labels follow the zoom (js/map.js), and overlapping ones are hidden */
+.lbl-z0 .st-icon .st-lbl { display: none; }
+.lbl-z1 .st-icon .st-lbl .gr, .lbl-z1 .st-icon .st-lbl small { display: none; }
+.st-icon.lbl-off .st-lbl { visibility: hidden; }
+.map-legend { max-height: 40%; }
+
+/* settings: problem report */
+.err-box { margin-top: 10px; }
+.err-box .btn-row { margin-top: 8px; }
+
+/* loading screen: shorter (about 1.2 s) */
+.sp-bar i { animation-duration: 1.15s; }
+#splash { transition-duration: 0.32s; }
+
+/* phone turned sideways: everything scrolls, bars get thinner */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { min-height: 44px; padding-top: calc(var(--safe-t) + 0px); padding-bottom: 0; }
+  .brand b { font-size: 16px; }
+  .tab { min-height: 44px; flex-direction: row; gap: 6px; font-size: 13px; }
+  .tab .i { width: 20px; height: 20px; }
+  main#view.view-gps { overflow-y: auto; display: block; }
+  .view-gps > .view-root, .view-gps .gps-screen { display: flex; overflow: visible; }
+  .view-gps .minimap { flex: none; height: 150px; min-height: 0; }
+  .view-gps .compass { display: none; }
+  .cta, .view-gps .cta { position: static; padding-top: 10px; padding-bottom: 10px; background: none; }
+  .btn-primary.xl { min-height: 50px; }
+  .screen { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sheet { max-height: 94vh; }
+  #toast { bottom: calc(var(--safe-b) + 60px); }
+  body:has(.tabbar.hide) #toast { bottom: calc(var(--safe-b) + 20px); }
+}
+
+/* =====================================================================================
+   v1.7 — six themes, and who made the app
+   ===================================================================================== */
+.theme-grid.nine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.theme-grid.nine .theme-card { padding: 6px 6px 8px; }
+.theme-grid.nine .theme-card b { justify-content: center; margin-top: 4px; font-size: 14px; }
+#themeDesc { margin-top: 8px; }
+
+/* Settings opens with the app and its author */
+.about-card { margin: 4px 0 10px; padding: 16px; border: 1px solid var(--rule); border-radius: 18px; background: var(--raise); }
+.about-card .ac-app { display: flex; align-items: center; gap: 14px; }
+.about-card .ac-app img { flex: none; width: 60px; height: 60px; border-radius: 14px; }
+.about-card .ac-name { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.about-card .ac-name span { margin-left: 4px; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text-3); }
+.about-card .ac-tag { font-size: 14px; color: var(--text-2); }
+.about-card .ac-dev { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.about-card .ac-by { font-size: 12px; letter-spacing: 0.04em; color: var(--text-3); }
+.about-card .ac-who { margin-top: 1px; font-size: 17px; font-weight: 600; }
+.about-card .ac-star { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--sym); white-space: nowrap; }
+.about-card .ac-star .star, .sp-sign svg { width: 13px; height: 13px; fill: currentColor; }
+.about-card .ac-aff { margin-top: 2px; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+
+/* the loading screen is signed */
+.sp-sign { display: inline-flex; align-items: center; gap: 4px; margin-top: -4px; font-size: 12px; letter-spacing: 0.03em; color: var(--sym); }
+
+/* =====================================================================================
+   v1.7 themes with their own backgrounds: Field book, Topo map, Leather journal (kept by North),
+   and Mist, Rose granite, Survey, Northstar (new samples, waiting for approval)
+   ===================================================================================== */
+
+/* headings take the theme's typeface; buttons inside headings keep the normal one */
+.sec-h, .proj h1, .sheet h3, .dt-lith, .about-card .ac-name { font-family: var(--display); font-weight: var(--display-w); }
+.sec-h .btn { font-family: var(--font); font-weight: 500; }
+.ro-row dd, .loc-rows dd, .hdr-st b, .st-num, .cl-read b { text-shadow: var(--num-glow); }
+
+/* สมุดสนาม: the yellow all-weather geological field book: yellow cover around grid paper,
+   red pen for symbols, highlighter yellow for marks, handwritten headings */
+[data-theme='fieldbook'] {
+  --bg: #fbf8ec;
+  --raise: #f3edd6;
+  --raise-2: #e9e1c3;
+  --rule: #ddd3b0;
+  --rule-strong: #6e6648;
+  --text: #1c1a14;
+  --text-2: #48432f;
+  --text-3: #6a634b;
+  --accent: #1c1a14;
+  --accent-ink: #f6d33c;
+  --accent-soft: rgba(246, 211, 60, 0.4);
+  --sym: #b2311b;
+  --good: #2c6e35;
+  --fair: #8f5c00;
+  --bad: #b2311b;
+  --info: #1f5b93;
+  --chip: rgba(251, 248, 236, 0.94);
+  --focus: #1c1a14;
+  --tab-on: #1c1a14;
+  --btn-edge: transparent;
+  --bar: #f6d33c;
+  --bar-edge: 0 solid transparent;
+  --bar-band: linear-gradient(rgba(70, 56, 8, 0.22), transparent);
+  --bar-band-h: 5px;
+  --bar-text: #1c1a14;
+  --bar-text-2: #3d3412;
+  --bar-text-3: #4a3f12;
+  --bar-press: rgba(0, 0, 0, 0.08);
+  --tab-edge: 0 solid transparent;
+  --paper-img: linear-gradient(rgba(52, 120, 128, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 120, 128, 0.26) 1px, transparent 1px), linear-gradient(rgba(52, 120, 128, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 120, 128, 0.12) 1px, transparent 1px);
+  --paper-size: 95px 95px, 95px 95px, 19px 19px, 19px 19px;
+  --display: 'Itim', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 400;
+  color-scheme: light;
+}
+
+/* แผนที่ภูมิประเทศ: map paper with brown contour lines, a black-and-white map-frame border,
+   woodland green for buttons and water blue for information */
+[data-theme='contour'] {
+  --bg: #f7f5ee;
+  --raise: #edebe2;
+  --raise-2: #e2dfd3;
+  --rule: #d7d3c5;
+  --rule-strong: #77736a;
+  --text: #1d1d1b;
+  --text-2: #46453f;
+  --text-3: #66645c;
+  --accent: #2d6a3e;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(128, 178, 110, 0.26);
+  --sym: #9a4f17;
+  --good: #2d6a3e;
+  --fair: #9c6008;
+  --bad: #c0362c;
+  --info: #1e6fa8;
+  --chip: rgba(247, 245, 238, 0.94);
+  --focus: #1d1d1b;
+  --tab-on: #2d6a3e;
+  --btn-edge: transparent;
+  --bar: #f7f5ee;
+  --bar-edge: 1px solid #1d1d1b;
+  --bar-band: linear-gradient(#1d1d1b, #1d1d1b) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #1d1d1b 0 24px, #f7f5ee 24px 48px);
+  --bar-band-h: 6px;
+  --tab-bg: linear-gradient(#1d1d1b, #1d1d1b) 0 5px / 100% 1px no-repeat, repeating-linear-gradient(90deg, #1d1d1b 0 24px, #f7f5ee 24px 48px) 0 0 / 100% 5px no-repeat, #f7f5ee;
+  --tab-edge: 1px solid #1d1d1b;
+  --paper-img: url(../img/tex-contour.svg);
+  --paper-size: 520px 520px;
+  color-scheme: light;
+}
+
+
+/* สมุดปกหนัง: a stitched leather cover with gold-foil tabs around ruled cream pages,
+   fountain-pen blue for symbols, handwritten headings */
+[data-theme='leather'] {
+  --bg: #f6f0e2;
+  --raise: #eee5d1;
+  --raise-2: #e3d7bd;
+  --rule: #dacdb2;
+  --rule-strong: #7a6852;
+  --text: #2a2017;
+  --text-2: #54473a;
+  --text-3: #6e6053;
+  --accent: #6a4327;
+  --accent-ink: #fbf3e3;
+  --accent-soft: rgba(106, 67, 39, 0.12);
+  --sym: #23467a;
+  --good: #3b6b33;
+  --fair: #8f5d00;
+  --bad: #a3321f;
+  --info: #23467a;
+  --chip: rgba(246, 240, 226, 0.94);
+  --focus: #6a4327;
+  --tab-on: #f0cf8a;
+  --btn-edge: transparent;
+  --bar: repeating-linear-gradient(90deg, rgba(236, 208, 160, 0.72) 0 7px, transparent 7px 12px) 0 calc(100% - 5px) / 100% 1.5px no-repeat, url(../img/tex-leather.svg), linear-gradient(#664329, #573822);
+  --bar-edge: 1px solid #3a2414;
+  --bar-band: linear-gradient(rgba(58, 36, 20, 0.28), transparent);
+  --bar-band-h: 6px;
+  --bar-text: #f4e6cb;
+  --bar-text-2: #e0c9a5;
+  --bar-text-3: #d2b892;
+  --bar-press: rgba(255, 255, 255, 0.1);
+  --tab-bg: repeating-linear-gradient(90deg, rgba(236, 208, 160, 0.72) 0 7px, transparent 7px 12px) 0 5px / 100% 1.5px no-repeat, url(../img/tex-leather.svg), linear-gradient(#573822, #4d311c);
+  --tab-edge: 1px solid #3a2414;
+  --paper-img: repeating-linear-gradient(transparent 0 31px, rgba(74, 106, 150, 0.17) 31px 32px);
+  --paper-size: auto;
+  --display: 'Sriracha', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 400;
+  color-scheme: light;
+}
+
+
+/* ---------- v1.7 second round: Mist, Rose granite, Survey, Northstar (samples) ---------- */
+:root { --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z'/%3E%3C/svg%3E"); }
+
+/* Mist: pastel blue; a sea of mist around flat-topped sandstone hills (mesas and cuestas of the
+   Khorat Plateau) stays still behind the screens; frosted cards; tab icons in a soft pill */
+[data-theme='mist'] {
+  --bg: #eaf2fb;
+  --raise: rgba(255, 255, 255, 0.68);
+  --raise-2: #dae7f5;
+  --rule: #cbdbed;
+  --rule-strong: #7a90aa;
+  --text: #16304e;
+  --text-2: #34506f;
+  --text-3: #46607f;
+  --accent: #8dbaea;
+  --accent-ink: #0e2a49;
+  --accent-soft: rgba(141, 186, 234, 0.3);
+  --accent-fill: linear-gradient(180deg, #abcff3, #86b4e7);
+  --sym: #2c68ad;
+  --good: #2b7656;
+  --fair: #985c08;
+  --bad: #bd3f37;
+  --info: #2c68ad;
+  --chip: rgba(240, 246, 253, 0.92);
+  --focus: #2c68ad;
+  --tab-on: #1d4c82;
+  --btn-edge: transparent;
+  --bar: #eef5fc;
+  --bar-edge: 1px solid #d3e2f2;
+  --tab-bg: #eef5fc;
+  --tab-edge: 1px solid #d3e2f2;
+  --paper-img: url(../img/tex-mist.svg);
+  --paper-size: cover;
+  --paper-pos: center bottom;
+  --paper-attach: scroll;
+  --cta-bg: linear-gradient(to bottom, rgba(234, 242, 251, 0), rgba(234, 242, 251, 0.6) 45%);
+  --display: 'Niramit', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 600;
+  --r-lg: 18px;
+  --r-md: 14px;
+  --pill: #cfe2f7;
+  --icon-fill: rgba(141, 186, 234, 0.5);
+  color-scheme: light;
+}
+
+/* Rose granite: pastel pink; grains of pink feldspar, quartz, a few dark biotite flecks and mica
+   glints all over the page; tab icons in a soft pill */
+[data-theme='rose'] {
+  --bg: #fbeff3;
+  --raise: #f8e2ea;
+  --raise-2: #f2d1dd;
+  --rule: #edc7d4;
+  --rule-strong: #a27586;
+  --text: #3b1829;
+  --text-2: #66394d;
+  --text-3: #85566a;
+  --accent: #f2a6be;
+  --accent-ink: #45122a;
+  --accent-soft: rgba(242, 166, 190, 0.3);
+  --accent-fill: linear-gradient(180deg, #f7bdcf, #ee9ab4);
+  --sym: #b2306a;
+  --good: #2b7451;
+  --fair: #965a00;
+  --bad: #bb3529;
+  --info: #6549ad;
+  --chip: rgba(251, 239, 243, 0.92);
+  --focus: #b2306a;
+  --tab-on: #9c2457;
+  --btn-edge: transparent;
+  --bar: #f9e2ea;
+  --bar-edge: 1px solid #efc6d4;
+  --tab-bg: #f9e2ea;
+  --tab-edge: 1px solid #efc6d4;
+  --paper-img: url(../img/tex-rosegranite.svg);
+  --paper-size: 360px 360px;
+  --display: 'Mali', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 600;
+  --r-lg: 18px;
+  --r-md: 14px;
+  --pill: #f6c5d5;
+  --icon-fill: rgba(238, 154, 180, 0.45);
+  color-scheme: light;
+}
+[data-theme='mist'] .tab.active::before, [data-theme='rose'] .tab.active::before { display: none; }
+[data-theme='mist'] .tab .i, [data-theme='rose'] .tab .i { box-sizing: content-box; padding: 3px 16px; border-radius: 999px; transition: background-color 0.15s; }
+[data-theme='mist'] .tab.active .i, [data-theme='rose'] .tab.active .i { background: var(--pill); fill: var(--icon-fill); }
+
+/* Survey: red and white like a ranging pole; a red cover bar, survey-sheet crosses on white,
+   a red triangle (trig point) over the chosen tab, technical lettering */
+[data-theme='survey'] {
+  --bg: #ffffff;
+  --raise: #f8f4f4;
+  --raise-2: #efe6e6;
+  --rule: #e7dada;
+  --rule-strong: #8a7373;
+  --text: #1d1414;
+  --text-2: #4a3b3b;
+  --text-3: #6b5a5a;
+  --accent: #c8102e;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(200, 16, 46, 0.09);
+  --sym: #c8102e;
+  --good: #1d7549;
+  --fair: #955700;
+  --bad: #a3141e;
+  --info: #1f5a96;
+  --chip: rgba(255, 255, 255, 0.94);
+  --focus: #c8102e;
+  --tab-on: #c8102e;
+  --btn-edge: transparent;
+  --bar: #c8102e;
+  --bar-edge: 0 solid transparent;
+  --bar-band: linear-gradient(#ffffff, #ffffff) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #c8102e 0 20px, #ffffff 20px 40px);
+  --bar-band-h: 6px;
+  --bar-text: #ffffff;
+  --bar-text-2: #fff2f4;
+  --bar-text-3: #ffe9ec;
+  --bar-press: rgba(255, 255, 255, 0.16);
+  --tab-bg: repeating-linear-gradient(90deg, #c8102e 0 20px, #ffffff 20px 40px) 0 0 / 100% 4px no-repeat, #ffffff;
+  --tab-edge: 1px solid #e7dada;
+  --tab-text: #1d1414;
+  --tab-text-2: #4a3b3b;
+  --tab-text-3: #6b5a5a;
+  --tab-press: #efe6e6;
+  --paper-img: url(../img/tex-reseau.svg);
+  --paper-size: 200px 200px;
+  --display: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 600;
+  --r-lg: 6px;
+  --r-md: 4px;
+  color-scheme: light;
+}
+[data-theme='survey'] .tab { padding-top: 5px; }
+[data-theme='survey'] .tab.active::before { top: 4px; left: calc(50% - 6px); right: auto; width: 12px; height: 8px; border-radius: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+/* Northstar: star trails circling the North Star, which glows at the top; gold for buttons, a
+   twinkling star after the name, a star over the chosen tab; the loading screen circles the icon */
+[data-theme='northstar'] {
+  --bg: #070d24;
+  --raise: rgba(17, 29, 70, 0.72);
+  --raise-2: rgba(33, 50, 104, 0.82);
+  --rule: rgba(132, 156, 230, 0.22);
+  --rule-strong: #5a6ca8;
+  --text: #eef1fb;
+  --text-2: #bdc7e7;
+  --text-3: #919ec8;
+  --accent: #f4c86a;
+  --accent-ink: #1b1404;
+  --accent-soft: rgba(244, 200, 106, 0.16);
+  --accent-fill: linear-gradient(180deg, #fbe2a4, #eab24e);
+  --sym: #f4c86a;
+  --good: #74e3ad;
+  --fair: #f7b955;
+  --bad: #ff8a8a;
+  --info: #9cc0ff;
+  --chip: rgba(7, 13, 36, 0.8);
+  --focus: #f4c86a;
+  --tab-on: #f4c86a;
+  --btn-edge: transparent;
+  --bar: #060b1f;
+  --bar-edge: 1px solid rgba(132, 156, 230, 0.16);
+  --tab-bg: #060b1f;
+  --tab-edge: 1px solid rgba(132, 156, 230, 0.16);
+  --paper-img: url(../img/tex-startrails.svg);
+  --paper-size: cover;
+  --paper-pos: center top;
+  --paper-attach: scroll;
+  --cta-bg: linear-gradient(to bottom, rgba(6, 11, 31, 0), rgba(6, 11, 31, 0.55) 45%);
+  --display: 'Fahkwang', 'IBM Plex Sans Thai', sans-serif;
+  --display-w: 600;
+  color-scheme: dark;
+}
+[data-theme='northstar'] .proj h1 { font-size: 21px; }
+[data-theme='northstar'] .btn-primary { box-shadow: 0 0 0 1px rgba(255, 228, 165, 0.45), 0 8px 26px -8px rgba(244, 200, 106, 0.55); }
+[data-theme='northstar'] .tab.active::before { top: 7px; left: calc(50% + 9px); right: auto; width: 10px; height: 10px; border-radius: 0; -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+[data-theme='northstar'] .tab.active .i { filter: drop-shadow(0 0 6px rgba(244, 200, 106, 0.55)); }
+[data-theme='northstar'] .brand b::after { content: ''; display: inline-block; width: 11px; height: 11px; margin-left: 5px; vertical-align: 6px; background: var(--accent); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='northstar'] .brand b::after { animation: twinkle 3.4s ease-in-out infinite; }
+}
+@keyframes twinkle { 50% { opacity: 0.35; transform: scale(0.7) rotate(25deg); } }
+
+/* loading screen: Mist shows its hills, Northstar its star trails circling the app icon */
+[data-theme='mist'] #splash { background: url(../img/tex-mist.svg) center bottom / cover no-repeat, #eaf2fb; }
+[data-theme='northstar'] #splash { background: url(../img/tex-startrails-splash.svg) center / cover no-repeat, #070d24; }
+[data-theme='survey'] #splash, [data-theme='rose'] #splash { background: var(--bg) var(--paper-img) 0 0 / var(--paper-size); }
+[data-theme='mist'] .sp-lines, [data-theme='northstar'] .sp-lines { display: none; }
+[data-theme='northstar'] .sp-icon { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 70px rgba(244, 200, 106, 0.38); }
+
+/* nine cards: names in English can be two words, so they may wrap */
+.theme-grid.nine .theme-card b { text-align: center; font-size: 13.5px; line-height: 1.25; }
+
+/* ---------- v1.7 third round: the kept themes get the same care, and Amethyst ---------- */
+.sp-label { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+/* GeoNote: plain cream page in the app icon's colours; a spiral binding under a light-grey header
+   (the icon's frame), a sand index tab over the chosen tab */
+[data-theme='geonote'] {
+  --bar: #eef0ef;
+  --bar-band: url(../img/mark-spiral.svg) 4px 0 / 18px 12px repeat-x;
+  --bar-band-h: 12px;
+}
+[data-theme='geonote'] .tab.active::before { top: -8px; left: calc(50% - 23px); right: calc(50% - 23px); height: 8px; border-radius: 7px 7px 0 0; background: #c4a88c; }
+
+/* Field book: 5 mm grid with a heavier line every 25 mm; the chosen tab is circled in red pen;
+   the loading screen is the yellow cover with a label */
+[data-theme='fieldbook'] .tab.active::before { display: none; }
+[data-theme='fieldbook'] .tab .i { box-sizing: content-box; padding: 4px 13px; }
+[data-theme='fieldbook'] .tab.active .i { background: url(../img/mark-redcircle.svg) center / 100% 100% no-repeat; }
+[data-theme='fieldbook'] #splash { background: #f6d33c; }
+[data-theme='fieldbook'] .sp-label { margin-top: 4px; padding: 10px 30px 12px; border: 2.5px solid #1c1a14; border-radius: 4px; background: #fbf8ec; }
+[data-theme='fieldbook'] .sp-name { font-family: 'Itim', var(--font); font-weight: 400; }
+[data-theme='fieldbook'] .sp-foot { color: #3d3412; }
+[data-theme='fieldbook'] .sp-bar { background: rgba(28, 26, 20, 0.18); }
+
+/* Topo map: the chosen tab sits on a little hill (contour rings); the loading screen is a map
+   sheet: contours, a double neatline, a coordinate in the corner and a scale bar */
+[data-theme='contour'] .tab.active::before { display: none; }
+[data-theme='contour'] .tab .i { box-sizing: content-box; padding: 4px 13px; }
+[data-theme='contour'] .tab.active .i { background: url(../img/mark-hill.svg) center / 100% 100% no-repeat; }
+[data-theme='contour'] #splash { background: var(--bg) var(--paper-img) center / 520px 520px; }
+[data-theme='contour'] #splash::before { content: ''; position: absolute; inset: calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 14px); border: 1.5px solid #1d1d1b; box-shadow: inset 0 0 0 4px #f7f5ee, inset 0 0 0 5.5px #1d1d1b; pointer-events: none; }
+[data-theme='contour'] #splash::after { content: '16°40′N   102°20′E'; position: absolute; left: 26px; top: calc(var(--safe-t) + 26px); font: 500 11px var(--mono); letter-spacing: 0.04em; color: #46453f; white-space: pre; }
+[data-theme='contour'] .sp-label::after { content: '1 : 50 000'; display: block; margin-top: 12px; padding-top: 12px; font: 500 12px var(--mono); color: #46453f;
+  background: linear-gradient(#1d1d1b, #1d1d1b) center 0 / 134px 1px no-repeat, linear-gradient(#1d1d1b, #1d1d1b) center 6px / 134px 1px no-repeat,
+    repeating-linear-gradient(90deg, #1d1d1b 0 22px, #f7f5ee 22px 44px) center 1px / 132px 5px no-repeat; }
+
+/* Leather journal: a ribbon bookmark hangs over the chosen tab; the loading screen is the
+   stitched leather cover with the name pressed in gold */
+[data-theme='leather'] .tab.active::before { top: -1px; left: calc(50% + 15px); right: auto; width: 9px; height: 24px; border-radius: 0; background: linear-gradient(90deg, #7a1d22, #ad3a40 45%, #7a1d22); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+[data-theme='leather'] #splash { background: url(../img/tex-leather.svg), radial-gradient(120% 90% at 50% 40%, #6f482c, #4a2f1b); color: #f4e6cb; }
+[data-theme='leather'] #splash::before { content: ''; position: absolute; inset: calc(var(--safe-t) + 16px) 16px calc(var(--safe-b) + 16px); border: 2px dashed rgba(236, 208, 160, 0.6); border-radius: 18px; pointer-events: none; }
+[data-theme='leather'] .sp-name { font-family: 'Sriracha', var(--font); font-weight: 400; color: #e8c27a; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 236, 190, 0.25); }
+[data-theme='leather'] .sp-tag, [data-theme='leather'] .sp-foot { color: #d9bf95; }
+[data-theme='leather'] .sp-bar { background: rgba(0, 0, 0, 0.3); }
+[data-theme='leather'] .sp-bar i, [data-theme='leather'] .sp-sign { color: #e8c27a; }
+[data-theme='leather'] .sp-bar i { background: #e8c27a; }
+[data-theme='leather'] .sp-icon { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 14px 32px -10px rgba(0, 0, 0, 0.7); }
+
+/* the loading screens drawn above replace the wavy lines */
+[data-theme='fieldbook'] .sp-lines, [data-theme='contour'] .sp-lines, [data-theme='leather'] .sp-lines, [data-theme='amethyst'] .sp-lines { display: none; }
+
+/* Amethyst: looking into a geode: agate bands at the rim, violet crystals pointing in from the top
+   and the bottom, glitter in the hollow; lavender buttons like a cut stone; the chosen tab in a
+   faceted gem; the loading screen glows violet around the icon */
+[data-theme='amethyst'] {
+  --bg: #13091f;
+  --raise: rgba(44, 22, 78, 0.72);
+  --raise-2: rgba(70, 38, 118, 0.82);
+  --rule: rgba(190, 150, 255, 0.2);
+  --rule-strong: #7b5aa8;
+  --text: #f4eeff;
+  --text-2: #d0c2ea;
+  --text-3: #a998cc;
+  --accent: #c9a6ff;
+  --accent-ink: #1d0b36;
+  --accent-soft: rgba(201, 166, 255, 0.16);
+  --accent-fill: linear-gradient(135deg, #e6d0ff 0%, #c7a0ff 45%, #a87cf0 100%);
+  --sym: #f5c76b;
+  --good: #7ee0b0;
+  --fair: #f5c06b;
+  --bad: #ff8fa3;
+  --info: #a3c4ff;
+  --chip: rgba(19, 9, 31, 0.8);
+  --focus: #c9a6ff;
+  --tab-on: #e6d4ff;
+  --btn-edge: transparent;
+  --bar: #13091f;
+  --bar-edge: 1px solid rgba(190, 150, 255, 0.18);
+  --tab-bg: #13091f;
+  --tab-edge: 1px solid rgba(190, 150, 255, 0.18);
+  --paper-img: url(../img/tex-amethyst.svg);
+  --paper-size: cover;
+  --paper-pos: center;
+  --paper-attach: scroll;
+  --cta-bg: linear-gradient(to bottom, rgba(19, 9, 31, 0), rgba(19, 9, 31, 0.55) 45%);
+  --display: 'Chonburi', 'IBM Plex Sans Thai', serif;
+  --display-w: 400;
+  color-scheme: dark;
+}
+[data-theme='amethyst'] .proj h1 { font-size: 21px; }
+[data-theme='amethyst'] .btn-primary { box-shadow: 0 0 0 1px rgba(236, 220, 255, 0.45), 0 8px 26px -8px rgba(170, 120, 255, 0.6); }
+[data-theme='amethyst'] .tab.active::before { display: none; }
+[data-theme='amethyst'] .tab .i { box-sizing: content-box; padding: 4px 16px; }
+[data-theme='amethyst'] .tab.active .i { background: linear-gradient(135deg, rgba(222, 194, 255, 0.45), rgba(128, 74, 210, 0.4)); clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%); }
+[data-theme='amethyst'] #splash { background: url(../img/tex-amethyst-splash.svg) center / cover no-repeat, #13091f; }
+[data-theme='amethyst'] .sp-icon { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 70px rgba(185, 140, 255, 0.5); }
+[data-theme='amethyst'] .sp-foot { margin-bottom: 22px; }

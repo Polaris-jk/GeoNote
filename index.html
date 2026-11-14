@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8f7f3">
+<meta name="theme-color" content="#eef0ef">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="GeoNote — Geological field GPS and digital field notebook for Geotechnology KKU">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,6 +24,10 @@
   (function () {
     var r = document.documentElement, t = null, seen = false;
     try { t = JSON.parse(localStorage.getItem('geonote.theme') || 'null'); } catch (e) {}
+    // themes removed in v1.7 (same list as THEME_ALIAS in js/themes.js) → [theme, mode, status-bar colour]
+    var to = { geonote: ['light', '#eef0ef'], contour: ['light', '#f7f5ee'], dark: ['dark', '#000000'], northstar: ['dark', '#060b1f'] };
+    var gone = { sandstone: 'geonote', moss: 'geonote', topo: 'contour', dawn: 'geonote', basalt: 'dark', aurora: 'northstar', mocha: 'dark', blueprint: 'northstar', redlight: 'dark' };
+    if (t && gone[t.id]) t = { id: gone[t.id], mode: to[gone[t.id]][0], bar: to[gone[t.id]][1] };
     if (t && t.id) {
       r.setAttribute('data-theme', t.id);
       r.setAttribute('data-mode', t.mode === 'dark' ? 'dark' : 'light');
@@ -44,13 +48,16 @@
     <path d="M-10 304 C 90 282, 150 298, 220 276 S 340 254, 410 268"/>
   </svg>
   <div class="sp-center">
-    <img class="sp-icon" src="icons/icon-512.png" alt="" width="132" height="132">
-    <p class="sp-name">GeoNote</p>
-    <p class="sp-tag" data-en="Geological field notebook">สมุดสนามธรณีวิทยา</p>
+    <img class="sp-icon" src="icons/splash-264.png" alt="" width="132" height="132">
+    <div class="sp-label">
+      <p class="sp-name">GeoNote</p>
+      <p class="sp-tag" data-en="Geological field notebook">สมุดสนามธรณีวิทยา</p>
+    </div>
   </div>
   <div class="sp-foot">
     <div class="sp-bar"><i></i></div>
     <p data-en="Geotechnology · Khon Kaen University">เทคโนโลยีธรณี · มหาวิทยาลัยขอนแก่น</p>
+    <p class="sp-sign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg>by Northstar</p>
   </div>
 </div>
 <script>

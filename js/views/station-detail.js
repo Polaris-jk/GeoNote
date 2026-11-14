@@ -57,20 +57,20 @@ export async function render(root, ctx, id) {
     </header>
 
     <section class="loc-panel">
-      <h2 class="sec-h">Location ${L ? `<span class="fix-tag q-${accClass(L.acc)}">${L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix')}</span>` : ''}</h2>
+      <h2 class="sec-h">${t('ตำแหน่ง', 'Location')} ${L ? `<span class="fix-tag q-${accClass(L.acc)}">${L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix')}</span>` : ''}</h2>
       ${L ? `<p class="loc-sys">${coordMode() === 'utm' ? 'Grid Ref / UTM WGS84' : 'Lat/Long WGS84'}</p>
         <dl class="loc-rows">${locRows.map(([k, v, c]) => `<div${c ? ` class="${c}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
       : `<p class="sec-empty">${t('Station นี้ยังไม่มีพิกัด', 'This station has no coordinates yet')}</p>`}
     </section>
 
     ${st.weathering || st.color ? `<section class="sec">
-      <h2 class="sec-h">Rock / outcrop</h2>
+      <h2 class="sec-h">${t('หินและหินโผล่', 'Rock / outcrop')}</h2>
       ${st.weathering ? `<p class="kv"><span>Weathering</span><b>${esc(weatheringLabel(st.weathering))}</b></p>` : ''}
       ${st.color ? `<p class="kv"><span>Color</span><b>${esc(st.color)}</b></p>` : ''}
     </section>` : ''}
 
     ${meas.length ? `<section class="sec">
-      <h2 class="sec-h">Structure <span class="sec-note">right-hand rule</span></h2>
+      <h2 class="sec-h">${t('โครงสร้าง', 'Structure')} <span class="sec-note">right-hand rule</span></h2>
       <ul class="dt-meas">${meas.map((m) => `<li>
         ${strikeDipSymbol(m.strike ?? 0, `sdsym live${m.strike == null ? ' idle' : ''}`)}
         <span class="dt-mtype">${esc(m.type || '')}${isEn() ? '' : `<i>${esc(structTH(m.type))}</i>`}${m.src === 'sensor' ? `<em class="src-tag">${icon('clino')}${t('เซนเซอร์', 'sensor')}</em>` : ''}</span>
@@ -80,17 +80,17 @@ export async function render(root, ctx, id) {
     </section>` : ''}
 
     ${(st.samples || []).length ? `<section class="sec">
-      <h2 class="sec-h">Samples</h2>
+      <h2 class="sec-h">${t('ตัวอย่างหิน', 'Samples')}</h2>
       <ul class="dt-samples">${st.samples.map((s) => `<li><b class="mono">${esc(s.id)}</b>${s.note ? `<span>${esc(s.note)}</span>` : ''}</li>`).join('')}</ul>
     </section>` : ''}
 
     ${(st.photoIds || []).length ? `<section class="sec">
-      <h2 class="sec-h">Photos <span class="sec-note">${t(`${st.photoIds.length} รูป`, `${st.photoIds.length}`)}</span></h2>
+      <h2 class="sec-h">${t('รูปถ่าย', 'Photos')} <span class="sec-note">${t(`${st.photoIds.length} รูป`, `${st.photoIds.length}`)}</span></h2>
       <div class="photo-grid" id="photoGrid"></div>
     </section>` : ''}
 
     ${st.notes?.trim() ? `<section class="sec">
-      <h2 class="sec-h">Notes</h2>
+      <h2 class="sec-h">${t('บันทึกเพิ่มเติม', 'Notes')}</h2>
       <p class="dt-notes">${esc(st.notes)}</p>
     </section>` : ''}
 

@@ -1,18 +1,19 @@
-// Settings — project, language, colour theme, GPS, coordinates, offline data, Smart Photo,
-// the strike/dip sensor, permissions, storage.
+// Settings — project, GPS, coordinates, language, colour theme, offline data, Smart Photo,
+// the strike/dip sensor, permissions, storage, about (with the problem report).
 
 import * as store from '../store.js';
-import { mainHeader, toast, applyTheme } from '../ui.js';
+import { mainHeader, toast, applyTheme, confirmSheet, pickedTheme } from '../ui.js';
 import { icon } from '../icons.js';
 import { openCalibration } from './clino.js';
 import * as offline from '../offlinemap.js';
 import * as geol from '../geology.js';
 import * as dem from '../dem.js';
-import { THEMES, THEME_GROUPS, DEFAULT_THEME, themeName, themeDesc } from '../themes.js';
+import { THEMES, PICKABLE, DEFAULT_THEME, themeName } from '../themes.js';
 import { downloadRegion } from './offline-dl.js';
 import { REGIONS, regionById, regionName, regionNote, manifest } from '../regions.js';
 import { esc, debounce, fmtSize, parseNum, isStandalone, isIOS } from '../util.js';
 import { t, getLang, setLang, LANGS } from '../i18n.js';
+import * as errors from '../errors.js';
 
 const seg = (key, value, options) =>
   `<div class="seg" role="radiogroup" data-k="${key}">${options
@@ -29,8 +30,20 @@ export async function render(root) {
   };
 
   root.innerHTML = `<div class="screen page settings-screen">
+    <section class="about-card" aria-label="${t('เกี่ยวกับ GeoNote', 'About GeoNote')}">
+      <div class="ac-app">
+        <img src="icons/splash-264.png" alt="" width="60" height="60">
+        <div><p class="ac-name">GeoNote <span>v${store.APP_VERSION}</span></p>
+        <p class="ac-tag">${t('สมุดสนามธรณีวิทยาดิจิทัล', 'Digital geological field notebook')}</p></div>
+      </div>
+      <div class="ac-dev">
+        <p class="ac-by">${t('พัฒนาโดย', 'Developed by')}</p>
+        <p class="ac-who">Jirawat Kasmanee <span class="ac-star"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg>Northstar</span></p>
+        <p class="ac-aff">${t('นักศึกษาปริญญาโท สาขาวิชาเทคโนโลยีธรณี<br>คณะเทคโนโลยี มหาวิทยาลัยขอนแก่น', 'Master\'s student, Department of Geotechnology<br>Faculty of Technology, Khon Kaen University')}</p>
+      </div>
+    </section>
     <section class="sec">
-      <h2 class="sec-h">Project <a class="btn sm" href="#/projects">${icon('folder')}${t('โปรเจกต์ทั้งหมด', 'All projects')}</a></h2>
+      <h2 class="sec-h">${t('โปรเจกต์', 'Project')} <a class="btn sm" href="#/projects">${icon('folder')}${t('โปรเจกต์ทั้งหมด', 'All projects')}</a></h2>
       <label class="field"><span class="lbl">${t('ชื่อโปรเจกต์ที่ใช้อยู่', 'Current project name')}</span><input type="text" data-k="projectName" value="${esc(p.name)}" autocomplete="off"></label>
       <div class="field-2">
         <label class="field"><span class="lbl">Station prefix</span><input type="text" class="mono" data-k="stationPrefix" value="${esc(p.stationPrefix)}" maxlength="12" autocomplete="off" autocapitalize="characters"></label>
@@ -42,31 +55,13 @@ export async function render(root) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">ภาษา · Language</h2>
-      <div class="seg lang-seg" role="radiogroup" aria-label="ภาษา Language">${LANGS.map((l) => `<button type="button" role="radio" data-lang="${l.id}" aria-checked="${l.id === getLang()}" class="${l.id === getLang() ? 'on' : ''}">${l.name}</button>`).join('')}</div>
-    </section>
-
-    <section class="sec">
-      <h2 class="sec-h">${t('ธีมสี', 'Colour theme')}</h2>
-      ${THEME_GROUPS.map((g) => `<p class="theme-group">${esc(t(g.name, g.nameEn))}</p>
-      <div class="theme-grid" role="radiogroup" aria-label="${esc(t(g.name, g.nameEn))}">
-        ${THEMES.filter((x) => x.group === g.id).map((x) => `<button type="button" class="theme-card" role="radio" data-theme-id="${x.id}" aria-checked="${x.id === s.theme}">
-          <span class="tp" data-theme="${x.id}" aria-hidden="true"><i class="tp-bar"><i></i></i><i class="tp-l1"></i><i class="tp-l2"></i><i class="tp-btn"></i><i class="tp-tab"><i></i><i class="on"></i><i></i><i></i></i></span>
-          <b>${esc(themeName(x))}${x.id === DEFAULT_THEME ? `<small>${t('ค่าเริ่มต้น', 'default')}</small>` : ''}</b>
-          <span class="theme-desc">${esc(themeDesc(x))}</span>
-        </button>`).join('')}
-      </div>`).join('')}
-      <p class="hint">${t(`ปุ่ม ${icon('sun', 'i inline')} มุมขวาบนสลับเป็นธีมกลางแดดชั่วคราว แตะอีกครั้งเพื่อกลับธีมที่เลือกไว้`, `The ${icon('sun', 'i inline')} button at the top right switches to Sunlight for a while; tap it again to go back.`)}</p>
-    </section>
-
-    <section class="sec">
       <h2 class="sec-h">GPS</h2>
       <div class="field"><span class="lbl">${t('ปิด GPS เมื่อได้ความแม่นยำ', 'Turn the GPS off at accuracy')}</span>${seg('gpsTarget', s.gpsTarget, [['5', '±5 m'], ['10', '±10 m'], ['20', '±20 m']])}</div>
       <p class="hint">${t('GeoNote เปิด GPS เฉพาะตอนแตะ ดูตำแหน่ง หรือสร้าง Station ใหม่ แล้วปิดทันทีเมื่อได้ค่าตามนี้ หรือครบ 30 วินาที (แตะ ใช้ค่านี้ เพื่อหยุดก่อนได้) ตั้งค่าสูงขึ้นจะปิดเร็วขึ้นและประหยัดแบตกว่า', 'GeoNote turns the GPS on only when you tap Locate or create a station, and off again as soon as it reaches this accuracy or after 30 seconds (tap Use this to stop sooner). A larger value stops sooner and saves battery.')}</p>
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Coordinates</h2>
+      <h2 class="sec-h">${t('พิกัด', 'Coordinates')}</h2>
       <div class="field"><span class="lbl">${t('แสดงพิกัดเป็น', 'Show coordinates as')}</span>${seg('coordFormat', s.coordFormat, [['utm', 'Grid Ref'], ['dd', 'Lat/Long'], ['dms', 'DMS']])}</div>
       <div class="field"><span class="lbl">UTM zone</span>${seg('utmZone', s.utmZone, [['auto', 'Auto'], ['47', '47'], ['48', '48']])}</div>
       <p class="hint">${t('Grid Ref คือพิกัดกริด 6 หลักแบบที่ใช้ปักบนแผนที่ภูมิประเทศ 1:50,000 (ช่องละ 100 m) ตัวอักษรเช่น 48Q TD คือรหัสโซนและจัตุรัส 100 km ที่พิมพ์ไว้ขอบระวาง', 'Grid Ref is the 6-figure grid reference used to plot on 1:50,000 topographic maps (100 m squares). Letters such as 48Q TD are the zone and 100 km square printed in the map margin.')}</p>
@@ -76,6 +71,20 @@ export async function render(root) {
     </section>
 
     <section class="sec">
+      <h2 class="sec-h">ภาษา · Language</h2>
+      <div class="seg lang-seg" role="radiogroup" aria-label="ภาษา Language">${LANGS.map((l) => `<button type="button" role="radio" data-lang="${l.id}" aria-checked="${l.id === getLang()}" class="${l.id === getLang() ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h">${t('ธีมสี', 'Colour theme')}</h2>
+      <div class="theme-grid nine" role="radiogroup" aria-label="${t('ธีมสี', 'Colour theme')}">${PICKABLE.map((x) => `<button type="button" class="theme-card" role="radio" data-theme-id="${x.id}" aria-checked="${x.id === pickedTheme(s)}" title="${esc(t(x.desc, x.descEn))}">
+        <span class="tp" data-theme="${x.id}" aria-hidden="true"><i class="tp-bar"><i></i></i><i class="tp-l1"></i><i class="tp-l2"></i><i class="tp-btn"></i><i class="tp-tab"><i></i><i class="on"></i><i></i><i></i></i></span>
+        <b>${esc(themeName(x))}</b>
+      </button>`).join('')}</div>
+      <p class="hint" id="themeDesc"></p>
+      <p class="hint">${t(`ปุ่มมุมขวาบนสลับได้ 3 แบบ: ธีมที่เลือกไว้ → ${icon('sun', 'i inline')} Sunlight อ่านง่ายกลางแดด → ${icon('moon', 'i inline')} Night → กลับธีมที่เลือก`, `The button at the top right goes round three ways: your theme → ${icon('sun', 'i inline')} Sunlight for glare → ${icon('moon', 'i inline')} Night → back to your theme.`)}</p>
+    </section>
+    <section class="sec">
       <h2 class="sec-h">${t('ข้อมูลออฟไลน์ตามภาค', 'Offline data by region')}</h2>
       <div id="offBox"><p class="hint">${t('กำลังตรวจสอบ', 'Checking')}</p></div>
     </section>
@@ -83,7 +92,7 @@ export async function render(root) {
     <section class="sec">
       <h2 class="sec-h">Smart Photo</h2>
       <div class="field"><span class="lbl">${t('บันทึก Smart Photo ลงเครื่องเมื่อบันทึก Station', 'Save Smart Photos to the phone when a station is saved')}</span>${seg('smartAutoSave', s.smartAutoSave === false ? 'off' : 'on', [['on', t('อัตโนมัติ', 'Automatically')], ['off', t('ไม่บันทึก', 'Do not save')]])}</div>
-      <p class="hint">${t('Smart Photo ของทุกรูปถูกเก็บไว้ในแอปเสมอ', 'Every photo always keeps its Smart Photo in the app.')} ${isIOS() ? t('บน iPhone เว็บแอปบันทึกรูปลงเครื่องเองไม่ได้ ให้แตะรูปแล้วกด Smart Photo → บันทึกหรือแชร์ → Save Image หรือใช้ EXPORT → Smart Photos ทีเดียวทั้งโปรเจกต์', 'On iPhone a web app cannot save photos by itself: tap a photo, then Smart Photo → Save or share → Save Image, or use EXPORT → Smart Photos for the whole project.') : t('เมื่อกด SAVE STATION รูปใหม่จะถูกบันทึกลงโฟลเดอร์ Download ของเครื่อง (เห็นในแกลเลอรี)', 'When you tap SAVE STATION, new photos are saved to the Download folder (visible in the gallery).')}</p>
+      <p class="hint">${t('Smart Photo ของทุกรูปถูกเก็บไว้ในแอปเสมอ', 'Every photo always keeps its Smart Photo in the app.')} ${isIOS() ? t('บน iPhone เว็บแอปบันทึกรูปลงเครื่องเองไม่ได้ ให้แตะรูปแล้วกด Smart Photo → บันทึกหรือแชร์ → Save Image หรือใช้ EXPORT → Smart Photos ทีเดียวทั้งโปรเจกต์', 'On iPhone a web app cannot save photos by itself: tap a photo, then Smart Photo → Save or share → Save Image, or use EXPORT → Smart Photos for the whole project.') : t('เมื่อกด บันทึก Station รูปใหม่จะถูกบันทึกลงโฟลเดอร์ Download ของเครื่อง (เห็นในแกลเลอรี)', 'When you tap SAVE STATION, new photos are saved to the Download folder (visible in the gallery).')}</p>
     </section>
 
     <section class="sec">
@@ -104,14 +113,15 @@ export async function render(root) {
     </section>
 
     <section class="sec">
-      <h2 class="sec-h">Storage</h2>
+      <h2 class="sec-h">${t('พื้นที่เก็บข้อมูล', 'Storage')}</h2>
       <div id="storage"><p class="hint">${t('กำลังตรวจสอบ', 'Checking')}</p></div>
     </section>
 
     <section class="sec about">
-      <h2 class="sec-h">About</h2>
-      <p>GeoNote ${store.APP_VERSION}</p><p class="hint">${t('สมุดสนามดิจิทัลสำหรับนักศึกษาเทคโนโลยีธรณี มหาวิทยาลัยขอนแก่น', 'Digital field notebook for Geotechnology students, Khon Kaen University')}</p>
+      <h2 class="sec-h">${t('เกี่ยวกับแอป', 'About')}</h2>
+     <p class="hint">${t('สมุดสนามดิจิทัลสำหรับนักศึกษาเทคโนโลยีธรณี มหาวิทยาลัยขอนแก่น', 'Digital field notebook for Geotechnology students, Khon Kaen University')}</p>
       <p class="hint">${t('ข้อมูลทั้งหมดอยู่ในเครื่องนี้เท่านั้น ไม่มีการส่งขึ้น server ให้ Export เป็น Project ZIP เก็บไว้หลังออกภาคสนามทุกครั้ง', 'All data stays on this phone; nothing is sent to a server. Export a Project ZIP after every field day.')}</p>
+      <div class="err-box" id="errBox"></div>
     </section>
   </div>`;
 
@@ -129,7 +139,7 @@ export async function render(root) {
       </div>`;
     box.querySelector('#btnCal').onclick = () => openCalibration({ onDone: renderCal });
     box.querySelector('#btnCalClear')?.addEventListener('click', async () => {
-      if (!confirm(t('ล้างค่าปรับศูนย์? การวัดครั้งต่อไปจะไม่หักค่าเอียงของเครื่อง', 'Clear the zeroing? Later readings will not correct for the phone tilt.'))) return;
+      if (!(await confirmSheet(t('ล้างค่าปรับศูนย์? การวัดครั้งต่อไปจะไม่หักค่าเอียงของเครื่อง', 'Clear the zeroing? Later readings will not correct for the phone tilt.'), { ok: t('ล้าง', 'Clear') }))) return;
       await store.updateSettings({ clinoCal: null });
       toast(t('ล้างค่าปรับศูนย์แล้ว', 'Zeroing cleared'));
       renderCal();
@@ -154,9 +164,36 @@ export async function render(root) {
       const ok = await store.ensurePersistence();
       toast(ok ? t('เปิดการเก็บข้อมูลถาวรแล้ว', 'The phone will keep the data') : t('เบราว์เซอร์ยังไม่อนุญาต ลองติดตั้งเป็นแอปก่อน', 'The browser did not allow it yet. Try installing the app first.'), 3500);
       renderStorage();
+
     });
   }
   renderStorage();
+
+  // problems the app ran into (js/errors.js): copied as text to send to the app's author
+  async function renderErrors() {
+    const box = root.querySelector('#errBox');
+    if (!box) return;
+    const n = (await errors.list()).length;
+    box.innerHTML = `<p class="kv"><span>${t('ปัญหาที่แอปบันทึกไว้', 'Problems recorded by the app')}</span><b>${n ? t(`${n} รายการ`, `${n}`) : t('ไม่มี', 'None')}</b></p>
+      ${n ? `<div class="btn-row"><button type="button" class="btn" id="btnErrCopy">${icon('copy')}${t('คัดลอกรายงาน', 'Copy report')}</button><button type="button" class="btn" id="btnErrClear">${t('ล้างรายการ', 'Clear list')}</button></div>
+      <p class="hint">${t('ส่งรายงานนี้ให้ผู้ดูแลแอปเมื่อเจอปัญหา มีแค่ข้อความผิดพลาด หน้าจอ เวลา และรุ่นของแอป ไม่มีพิกัดหรือข้อมูลในสมุด', 'Send this to the app\'s author when something goes wrong. It holds only the error text, screen, time and app version: no coordinates or notebook contents.')}</p>` : ''}`;
+    box.querySelector('#btnErrCopy')?.addEventListener('click', async () => {
+      const text = await errors.report();
+      try { await navigator.clipboard.writeText(text); toast(t('คัดลอกรายงานแล้ว', 'Report copied')); } catch { toast(t('คัดลอกไม่ได้', 'Could not copy')); }
+    });
+    box.querySelector('#btnErrClear')?.addEventListener('click', async () => { await errors.clear(); renderErrors(); });
+  }
+  renderErrors();
+
+  // one line under the theme cards: what the chosen theme is for
+  function paintThemeDesc() {
+    const x = THEMES.find((th) => th.id === pickedTheme()) || THEMES[0];
+    const el = root.querySelector('#themeDesc');
+    if (el) el.textContent = `${themeName(x)}: ${t(x.desc, x.descEn)}${x.id === DEFAULT_THEME ? t(' (ค่าเริ่มต้น)', ' (default)') : ''}`;
+  }
+  paintThemeDesc();
+  const onErr = () => { if (root.isConnected) renderErrors(); else document.removeEventListener('geonote:errors', onErr); };
+  document.addEventListener('geonote:errors', onErr);
 
   async function renderOffline() {
     const box = root.querySelector('#offBox');
@@ -198,7 +235,7 @@ export async function render(root) {
   }
   root.querySelector('#offBox')?.addEventListener('click', async (e) => {
     if (e.target.closest('[data-rmdem]')) {
-      if (!confirm(t('ลบความสูงพื้นดิน (DEM) ทุกบริเวณออกจากเครื่อง? ภาพตัดขวางจะโหลดใหม่เมื่อมีเน็ต', 'Delete the ground heights (DEM) of every area from this phone? Cross sections load them again when online.'))) return;
+      if (!(await confirmSheet(t('ลบความสูงพื้นดิน (DEM) ทุกบริเวณออกจากเครื่อง? ภาพตัดขวางจะโหลดใหม่เมื่อมีเน็ต', 'Delete the ground heights (DEM) of every area from this phone? Cross sections load them again when online.'), { ok: t('ลบ', 'Delete') }))) return;
       await dem.clear();
       toast(t('ลบความสูงพื้นดินแล้ว', 'Ground heights deleted'));
       renderOffline(); renderStorage();
@@ -212,7 +249,7 @@ export async function render(root) {
       renderOffline(); renderStorage();
     } else if (rm) {
       const r = regionById(rm.dataset.rm);
-      if (!confirm(t(`ลบข้อมูลออฟไลน์${regionName(r)}ออกจากเครื่อง?${geol.isBundled(r.id) ? ` (หน่วยหิน${regionName(r)}ยังอยู่ เพราะติดมากับแอป)` : ''}`, `Delete the ${regionName(r)} offline data from this phone?${geol.isBundled(r.id) ? ` (The ${regionName(r)} rock units stay, as they come with the app.)` : ''}`))) return;
+      if (!(await confirmSheet(t(`ลบข้อมูลออฟไลน์${regionName(r)}ออกจากเครื่อง?${geol.isBundled(r.id) ? ` (หน่วยหิน${regionName(r)}ยังอยู่ เพราะติดมากับแอป)` : ''}`, `Delete the ${regionName(r)} offline data from this phone?${geol.isBundled(r.id) ? ` (The ${regionName(r)} rock units stay, as they come with the app.)` : ''}`), { ok: t('ลบ', 'Delete') }))) return;
       await offline.remove(r.id);
       await geol.removeRegion(r.id);
       if (r.id === offline.BUNDLED) store.updateSettings({ offlineIsanSkip: true });
@@ -283,8 +320,9 @@ export async function render(root) {
       const id = card.dataset.themeId;
       root.querySelectorAll('.theme-card').forEach((c) => c.setAttribute('aria-checked', String(c === card)));
       applyTheme(id);
-      await store.updateSettings({ theme: id });
+      await store.updateSettings({ theme: id, themeBeforeSun: id });
       mainHeader();
+      paintThemeDesc();
       return;
     }
     const b = e.target.closest('.seg button');

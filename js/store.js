@@ -1,12 +1,13 @@
 // Projects, stations, photos and settings — the field notebook itself.
 
+import { THEME_ALIAS } from './themes.js';
 import * as db from './db.js';
 import { uuid, pad } from './util.js';
 import { hasMeasurement, norm360 } from './geomath.js';
 import { readExif } from './exif.js';
 import { t } from './i18n.js';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.7.0';
 
 const DEFAULTS = {
   projectId: null,
@@ -15,8 +16,8 @@ const DEFAULTS = {
   coordFormat: 'utm', // 'utm' | 'dd' | 'dms'
   declination: 0, // degrees, east positive
   theme: 'geonote', // see js/themes.js
-  themeBeforeSun: null, // theme to return to from the quick กลางแดด switch
-  schema: 3,
+  themeBeforeSun: null, // the theme picked in Settings while Sunlight or Night is on from the header button
+  schema: 4,
   basemap: 'sat', // 'sat' | 'map' | 'offline' — satellite imagery from the first launch
   gpsTarget: 5, // metres: stop the GPS once a fix is this good
   smartAutoSave: true, // save each new Smart Photo to the phone automatically (where the browser allows it)
@@ -49,6 +50,7 @@ async function saveSettings() {
 }
 
 export async function init() {
+  let settingsMoved = false;
   const saved = await db.get('kv', 'settings');
   settings = { ...DEFAULTS, ...(saved || {}) };
   if (saved && !(saved.schema >= 2)) {
@@ -61,6 +63,18 @@ export async function init() {
     settings.theme = 'geonote';
     settings.schema = 3;
   }
+  if (saved && !(saved.schema >= 4)) {
+    // v1.7: the new GeoNote (app icon colours) is where everyone starts once; others are in Settings
+    settings.theme = 'geonote';
+    settings.themeBeforeSun = null;
+    settings.schema = 4;
+    settingsMoved = true;
+  }
+  // v1.7: removed themes move to the nearest one that is left
+  for (const k of ['theme', 'themeBeforeSun']) {
+    if (settings[k] && THEME_ALIAS[settings[k]]) { settings[k] = THEME_ALIAS[settings[k]]; settingsMoved = true; }
+  }
+  if (settingsMoved) await db.put('kv', settings, 'settings');
   if (settings.projectId) project = await db.get('projects', settings.projectId);
   if (!project) {
     const all = await db.getAll('projects');

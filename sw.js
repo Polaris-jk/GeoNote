@@ -1,8 +1,16 @@
 // GeoNote service worker — makes the app open with no signal.
-// When you change any file, bump VERSION so phones download the new app.
+//
+// Two caches, so an update downloads only what changed:
+//   SHELL_CACHE  index.html, css/, js/ and the small data files — new for every version.
+//                When you change any of these, bump VERSION.
+//   STATIC_CACHE fonts, icons, vendor libraries, the Isan rock units (3.5 MB) — kept across
+//                versions. When you change one of THESE files (or add one to STATIC), bump
+//                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v1.5.0';
+const VERSION = 'geo-v1.7.0';
 const SHELL_CACHE = `${VERSION}-shell`;
+const STATIC_VERSION = 'geo-static-v1';
+const STATIC_CACHE = STATIC_VERSION;
 const TILE_CACHE = 'geo-tiles-v1';
 const MAX_TILES = 2500; // roughly 40–60 MB of map you have viewed while online
 
@@ -10,9 +18,6 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'icons/favicon.ico',
-  'icons/favicon-32.png',
-  'icons/icon-maskable-512.png',
   'css/app.css',
   'css/fonts.css',
   'js/app.js',
@@ -44,18 +49,16 @@ const SHELL = [
   'js/basemaps.js',
   'js/geology.js',
   'js/offlinemap.js',
-  'vendor/offline-map.js',
   'js/regions.js',
   'js/themes.js',
   'js/i18n.js',
   'js/pointtype.js',
+  'js/errors.js',
   'js/dem.js',
   'js/xsection.js',
   'js/views/section-view.js',
   'js/views/offline-dl.js',
-  'data/rock_colors.json',
   'data/regions.json',
-  'data/geol/isan.geojson',
   'js/views/basemap-btn.js',
   'js/views/gps-view.js',
   'js/views/station-view.js',
@@ -68,6 +71,16 @@ const SHELL = [
   'js/views/camera.js',
   'js/views/summary-view.js',
   'js/views/export-sheet.js',
+];
+
+// files that rarely change (see STATIC_VERSION above)
+const STATIC = [
+  'icons/favicon.ico',
+  'icons/favicon-32.png',
+  'icons/icon-maskable-512.png',
+  'vendor/offline-map.js',
+  'data/rock_colors.json',
+  'data/geol/isan.geojson',
   'vendor/leaflet/leaflet.js',
   'vendor/leaflet/leaflet.css',
   'vendor/fflate.js',
@@ -82,18 +95,54 @@ const SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'icons/splash-264.png',
+  // v1.7 theme backgrounds and heading fonts
+  'img/mark-hill.svg',
+  'img/mark-redcircle.svg',
+  'img/mark-spiral.svg',
+  'img/tex-amethyst-splash.svg',
+  'img/tex-amethyst.svg',
+  'img/tex-contour.svg',
+  'img/tex-leather.svg',
+  'img/tex-mist.svg',
+  'img/tex-reseau.svg',
+  'img/tex-rosegranite.svg',
+  'img/tex-startrails-splash.svg',
+  'img/tex-startrails.svg',
+  'fonts/chakra-petch-latin-600-normal.woff2',
+  'fonts/chakra-petch-thai-600-normal.woff2',
+  'fonts/chonburi-latin-400-normal.woff2',
+  'fonts/chonburi-thai-400-normal.woff2',
+  'fonts/fahkwang-latin-600-normal.woff2',
+  'fonts/fahkwang-thai-600-normal.woff2',
+  'fonts/itim-latin-400-normal.woff2',
+  'fonts/itim-thai-400-normal.woff2',
+  'fonts/mali-latin-600-normal.woff2',
+  'fonts/mali-thai-600-normal.woff2',
+  'fonts/niramit-latin-600-normal.woff2',
+  'fonts/niramit-thai-600-normal.woff2',
+  'fonts/sriracha-latin-400-normal.woff2',
+  'fonts/sriracha-thai-400-normal.woff2',
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    await shell.addAll(SHELL);
+    // the static set is downloaded only for the files this phone does not have yet
+    const stat = await caches.open(STATIC_CACHE);
+    const have = new Set((await stat.keys()).map((r) => new URL(r.url).pathname));
+    const base = new URL('./', self.location).pathname;
+    await stat.addAll(STATIC.filter((f) => !have.has(base + f)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('geo-v') && k !== SHELL_CACHE).map((k) => caches.delete(k)));
+    const old = (k) => (k.startsWith('geo-v') && k !== SHELL_CACHE) || (k.startsWith('geo-static-') && k !== STATIC_CACHE);
+    await Promise.all(keys.filter(old).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
