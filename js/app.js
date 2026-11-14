@@ -140,7 +140,7 @@ function showUpdateBar() {
 
 // ---------- loading screen ----------
 // Shown once per launch for at least SPLASH_MS, and until the first screen has drawn.
-const SPLASH_MS = 1200;
+const SPLASH_MS = 2000;
 function hideSplash(now = false) {
   const el = document.getElementById('splash');
   if (!el || el.classList.contains('gone')) return;

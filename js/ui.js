@@ -19,10 +19,11 @@ export function setHeader({ left = '', title = '', right = '' } = {}) {
 export function mainHeader() {
   const cur = document.documentElement.dataset.theme;
   const step = cur === 'sun' ? 'sun' : cur === 'dark' ? 'night' : 'mine';
+  // the icon shows the theme on screen now; tapping goes to the next one
   const [ic, label] = {
-    mine: ['sun', t('สลับเป็น Sunlight อ่านง่ายกลางแดด', 'Switch to Sunlight for glare')],
-    sun: ['moon', t('สลับเป็น Night', 'Switch to Night')],
-    night: ['palette', t('กลับไปธีมที่เลือกไว้', 'Back to your theme')],
+    mine: ['palette', t('ธีมที่เลือกไว้ · แตะเพื่อสลับเป็น Sunlight', 'Your theme · tap for Sunlight')],
+    sun: ['sun', t('Sunlight · แตะเพื่อสลับเป็น Night', 'Sunlight · tap for Night')],
+    night: ['moon', t('Night · แตะเพื่อกลับธีมที่เลือกไว้', 'Night · tap to go back to your theme')],
   }[step];
   setHeader({
     title: `<a class="brand" href="#/projects" aria-label="${t('โปรเจกต์', 'Project')} ${esc(store.getProject()?.name || '')}. ${t('แตะเพื่อเปลี่ยนโปรเจกต์', 'Tap to change project')}"><b>GeoNote</b><small>${esc(store.getProject()?.name || '')}${icon('chevron', 'chev')}</small></a>`,

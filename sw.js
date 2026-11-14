@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v1.7.0';
+const VERSION = 'geo-v2.0.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
@@ -99,7 +99,6 @@ const STATIC = [
   // v1.7 theme backgrounds and heading fonts
   'img/mark-hill.svg',
   'img/mark-redcircle.svg',
-  'img/mark-spiral.svg',
   'img/tex-amethyst-splash.svg',
   'img/tex-amethyst.svg',
   'img/tex-contour.svg',

@@ -1285,8 +1285,8 @@ a.brand { min-height: 44px; justify-content: center; }
 .err-box { margin-top: 10px; }
 .err-box .btn-row { margin-top: 8px; }
 
-/* loading screen: shorter (about 1.2 s) */
-.sp-bar i { animation-duration: 1.15s; }
+/* loading screen: about 2 s */
+.sp-bar i { animation-duration: 1.95s; }
 #splash { transition-duration: 0.32s; }
 
 /* phone turned sideways: everything scrolls, bars get thinner */
@@ -1652,12 +1652,10 @@ a.brand { min-height: 44px; justify-content: center; }
 /* ---------- v1.7 third round: the kept themes get the same care, and Amethyst ---------- */
 .sp-label { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 
-/* GeoNote: plain cream page in the app icon's colours; a spiral binding under a light-grey header
-   (the icon's frame), a sand index tab over the chosen tab */
+/* GeoNote: plain cream page in the app icon's colours, a light-grey header (the icon's frame),
+   a sand index tab over the chosen tab */
 [data-theme='geonote'] {
   --bar: #eef0ef;
-  --bar-band: url(../img/mark-spiral.svg) 4px 0 / 18px 12px repeat-x;
-  --bar-band-h: 12px;
 }
 [data-theme='geonote'] .tab.active::before { top: -8px; left: calc(50% - 23px); right: calc(50% - 23px); height: 8px; border-radius: 7px 7px 0 0; background: #c4a88c; }
 

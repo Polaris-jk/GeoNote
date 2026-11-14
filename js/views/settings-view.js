@@ -37,9 +37,9 @@ export async function render(root) {
         <p class="ac-tag">${t('สมุดสนามธรณีวิทยาดิจิทัล', 'Digital geological field notebook')}</p></div>
       </div>
       <div class="ac-dev">
-        <p class="ac-by">${t('พัฒนาโดย', 'Developed by')}</p>
+        <p class="ac-by">Developed by</p>
         <p class="ac-who">Jirawat Kasmanee <span class="ac-star"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg>Northstar</span></p>
-        <p class="ac-aff">${t('นักศึกษาปริญญาโท สาขาวิชาเทคโนโลยีธรณี<br>คณะเทคโนโลยี มหาวิทยาลัยขอนแก่น', 'Master\'s student, Department of Geotechnology<br>Faculty of Technology, Khon Kaen University')}</p>
+        <p class="ac-aff" lang="en">Master's student, Department of Geotechnology<br>Faculty of Technology, Khon Kaen University</p>
       </div>
     </section>
     <section class="sec">
@@ -52,6 +52,21 @@ export async function render(root) {
       <p class="hint" id="idExample">${example()}</p>
       <p class="warn-text hidden" id="prefixWarn"></p>
       <label class="field"><span class="lbl">${t('ผู้เก็บข้อมูล (Collector) ใช้กับทุกโปรเจกต์', 'Collector (used for every project)')}</span><input type="text" data-k="collector" value="${esc(s.collector)}" placeholder="${t('ชื่อ นามสกุล', 'Full name')}" autocomplete="name"></label>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h">${t('ธีมสี', 'Colour theme')}</h2>
+      <div class="theme-grid nine" role="radiogroup" aria-label="${t('ธีมสี', 'Colour theme')}">${PICKABLE.map((x) => `<button type="button" class="theme-card" role="radio" data-theme-id="${x.id}" aria-checked="${x.id === pickedTheme(s)}" title="${esc(t(x.desc, x.descEn))}">
+        <span class="tp" data-theme="${x.id}" aria-hidden="true"><i class="tp-bar"><i></i></i><i class="tp-l1"></i><i class="tp-l2"></i><i class="tp-btn"></i><i class="tp-tab"><i></i><i class="on"></i><i></i><i></i></i></span>
+        <b>${esc(themeName(x))}</b>
+      </button>`).join('')}</div>
+      <p class="hint" id="themeDesc"></p>
+      <p class="hint">${t(`ปุ่มมุมขวาบนแสดงธีมที่ใช้อยู่ แตะเพื่อสลับ 3 แบบ: ${icon('palette', 'i inline')} ธีมที่เลือกไว้ → ${icon('sun', 'i inline')} Sunlight อ่านง่ายกลางแดด → ${icon('moon', 'i inline')} Night → กลับธีมที่เลือก`, `The button at the top right shows the theme in use; tap to go round three: ${icon('palette', 'i inline')} your theme → ${icon('sun', 'i inline')} Sunlight for glare → ${icon('moon', 'i inline')} Night → back to your theme.`)}</p>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h">ภาษา · Language</h2>
+      <div class="seg lang-seg" role="radiogroup" aria-label="ภาษา Language">${LANGS.map((l) => `<button type="button" role="radio" data-lang="${l.id}" aria-checked="${l.id === getLang()}" class="${l.id === getLang() ? 'on' : ''}">${l.name}</button>`).join('')}</div>
     </section>
 
     <section class="sec">
@@ -70,20 +85,6 @@ export async function render(root) {
       <p class="hint">${t('ใส่ 0 เพื่อแสดงทิศเหนือแม่เหล็กเหมือนเข็มทิศ Brunton ที่ไม่ได้ตั้งค่า', 'Enter 0 to show magnetic north, like a Brunton with no declination set.')}</p>
     </section>
 
-    <section class="sec">
-      <h2 class="sec-h">ภาษา · Language</h2>
-      <div class="seg lang-seg" role="radiogroup" aria-label="ภาษา Language">${LANGS.map((l) => `<button type="button" role="radio" data-lang="${l.id}" aria-checked="${l.id === getLang()}" class="${l.id === getLang() ? 'on' : ''}">${l.name}</button>`).join('')}</div>
-    </section>
-
-    <section class="sec">
-      <h2 class="sec-h">${t('ธีมสี', 'Colour theme')}</h2>
-      <div class="theme-grid nine" role="radiogroup" aria-label="${t('ธีมสี', 'Colour theme')}">${PICKABLE.map((x) => `<button type="button" class="theme-card" role="radio" data-theme-id="${x.id}" aria-checked="${x.id === pickedTheme(s)}" title="${esc(t(x.desc, x.descEn))}">
-        <span class="tp" data-theme="${x.id}" aria-hidden="true"><i class="tp-bar"><i></i></i><i class="tp-l1"></i><i class="tp-l2"></i><i class="tp-btn"></i><i class="tp-tab"><i></i><i class="on"></i><i></i><i></i></i></span>
-        <b>${esc(themeName(x))}</b>
-      </button>`).join('')}</div>
-      <p class="hint" id="themeDesc"></p>
-      <p class="hint">${t(`ปุ่มมุมขวาบนสลับได้ 3 แบบ: ธีมที่เลือกไว้ → ${icon('sun', 'i inline')} Sunlight อ่านง่ายกลางแดด → ${icon('moon', 'i inline')} Night → กลับธีมที่เลือก`, `The button at the top right goes round three ways: your theme → ${icon('sun', 'i inline')} Sunlight for glare → ${icon('moon', 'i inline')} Night → back to your theme.`)}</p>
-    </section>
     <section class="sec">
       <h2 class="sec-h">${t('ข้อมูลออฟไลน์ตามภาค', 'Offline data by region')}</h2>
       <div id="offBox"><p class="hint">${t('กำลังตรวจสอบ', 'Checking')}</p></div>
