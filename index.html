@@ -21,15 +21,14 @@
 <link rel="stylesheet" href="css/app.css">
 <script>
   // The app moved from geonote-3my.pages.dev to geonote-kku.pages.dev (Dec 2026). The old address
-  // sends everyone on, once the new one answers (so nobody is sent to a site that is not up).
+  // sends everyone on, once the new one answers: a picture from the new site has to load first, so
+  // nobody is sent to a site that is not up (a picture needs no CORS headers).
   (function () {
     var OLD = 'geonote-3my.pages.dev', NEW = 'https://geonote-kku.pages.dev/';
-    if (location.hostname !== OLD || navigator.onLine === false || !window.fetch) return;
-    var ctl = window.AbortController ? new AbortController() : null;
-    setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-    fetch(NEW + 'manifest.webmanifest', { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { if (r.ok) location.replace(NEW + '?moved=1' + location.hash); })
-      .catch(function () {});
+    if (location.hostname !== OLD || navigator.onLine === false) return;
+    var img = new Image();
+    img.onload = function () { if (img.naturalWidth > 0) location.replace(NEW + '?moved=1' + location.hash); };
+    img.src = NEW + 'icons/favicon-32.png?t=' + Date.now();
   })();
 </script>
 <script>
