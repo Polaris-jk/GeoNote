@@ -13,6 +13,7 @@ import { lithInfo, lithName } from '../vocab.js';
 import { t, isEn } from '../i18n.js';
 import { walkEnds, shapeOf, shapeName, shapeSVG } from '../pointtype.js';
 import { colorFor } from '../rockcolors.js';
+import { openCoordSheet, typedLocation } from './coord-sheet.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -139,6 +140,7 @@ export async function render(root, ctx) {
           <a class="btn" href="#/summary">${icon('map')}${t('แผนที่สรุป', 'Summary map')}</a>
           <a class="btn" href="#/section">${icon('section')}${t('ภาพตัดขวาง', 'Cross section')}</a>
         </div>` : ''}
+        <button type="button" class="btn block st-add" id="btnAddLoc">${icon('plus')}${t('เพิ่ม Station จากพิกัด', 'Add a station by coordinates')}</button>
       </header>
       ${list.length
         ? `${chips(list)}<ul class="st-list" id="stList">${grouped(list, ends)}</ul>
@@ -155,6 +157,13 @@ export async function render(root, ctx) {
     loadThumbs();
     applyFilter();
     root.querySelector('#btnExport')?.addEventListener('click', () => openExportSheet());
+    root.querySelector('#btnAddLoc').addEventListener('click', async () => {
+      const r = await openCoordSheet({ title: t('เพิ่ม Station จากพิกัด', 'Add a station by coordinates'), near: list.find((x) => x.location)?.location, okLabel: t('สร้าง Station', 'Create station') });
+      if (!r || !ctx.alive()) return;
+      const st = await store.createStation(await typedLocation(r));
+      toast(t(`สร้าง ${st.code} แล้ว`, `${st.code} created`));
+      location.hash = `#/station/${st.id}/edit`;
+    });
     detachSwipe?.();
     const ul = root.querySelector('#stList');
     detachSwipe = ul ? enableSwipe(ul, {

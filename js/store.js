@@ -7,7 +7,7 @@ import { hasMeasurement, norm360 } from './geomath.js';
 import { readExif } from './exif.js';
 import { t } from './i18n.js';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 const DEFAULTS = {
   projectId: null,
@@ -264,6 +264,35 @@ export async function createStation(fix) {
   };
   await db.put('stations', st);
   return st;
+}
+
+/**
+ * Move a station to another station number. The stations in between shift one place along, and every
+ * station whose number changes gets the matching code (ST-005 → ST-003). The numbers in use stay the
+ * same set, so gaps left by deleted stations stay where they are. Sample codes are not touched: they
+ * are already written on the sample bags. `st` is updated in place. Returns the stations changed.
+ */
+export async function moveStation(st, toNumber) {
+  const list = (await listStations(st.projectId)).sort((a, b) => a.number - b.number);
+  const nums = list.map((s) => s.number);
+  const from = list.findIndex((s) => s.id === st.id);
+  const to = nums.indexOf(toNumber);
+  if (from < 0 || to < 0 || from === to) return [];
+  const order = list.slice();
+  order.splice(from, 1);
+  order.splice(to, 0, st);
+  const codeFor = (s, n) => (/\d+$/.test(s.code || '') ? s.code.replace(/\d+$/, pad(n, 3)) : `${project.stationPrefix}-${pad(n, 3)}`);
+  const now = Date.now();
+  const changed = [];
+  order.forEach((s, i) => {
+    if (s.number === nums[i]) return;
+    s.number = nums[i];
+    s.code = codeFor(s, nums[i]);
+    s.updatedAt = now;
+    changed.push(s);
+  });
+  await db.transact(['stations'], (os) => { for (const s of changed) os('stations').put(s); });
+  return changed;
 }
 
 export function isEmptyStation(st) {

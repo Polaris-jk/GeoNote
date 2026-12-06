@@ -57,7 +57,7 @@ export async function render(root, ctx, id) {
     </header>
 
     <section class="loc-panel">
-      <h2 class="sec-h">${t('ตำแหน่ง', 'Location')} ${L ? `<span class="fix-tag q-${accClass(L.acc)}">${L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix')}</span>` : ''}</h2>
+      <h2 class="sec-h">${t('ตำแหน่ง', 'Location')} ${L ? `<span class="fix-tag q-${accClass(L.acc)}">${L.method === 'typed' ? t('กรอกเอง', 'typed in') : L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix')}</span>` : ''}</h2>
       ${L ? `<p class="loc-sys">${coordMode() === 'utm' ? 'Grid Ref / UTM WGS84' : 'Lat/Long WGS84'}</p>
         <dl class="loc-rows">${locRows.map(([k, v, c]) => `<div${c ? ` class="${c}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
       : `<p class="sec-empty">${t('Station นี้ยังไม่มีพิกัด', 'This station has no coordinates yet')}</p>`}

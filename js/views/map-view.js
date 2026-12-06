@@ -16,6 +16,7 @@ import { regionAt, regionName } from '../regions.js';
 import { downloadRegion } from './offline-dl.js';
 import { t } from '../i18n.js';
 import { walkEnds, shapeOf, shapeName, shapeSVG } from '../pointtype.js';
+import { contourLayer, MIN_ZOOM, INTERVAL, INDEX } from '../contours.js';
 
 export async function render(root, ctx) {
   mainHeader();
@@ -23,9 +24,13 @@ export async function render(root, ctx) {
     <div class="bigmap" id="bigmap"></div>
     <div class="gps-chip map-chip" id="mapChip"></div>
     <div class="map-legend hidden" id="mapLegend"></div>
-    <button type="button" class="geol-dl hidden" id="geolDl"></button>
+    <div class="map-pills">
+      <button type="button" class="geol-dl hidden" id="geolDl"></button>
+      <p class="ct-hint hidden" id="ctHint" aria-live="polite"></p>
+    </div>
     <div class="map-fabs">
       <button type="button" class="fab fab-geol" id="fabGeol" aria-label="${t('ชั้นหน่วยหิน', 'Rock units layer')}"></button>
+      <button type="button" class="fab fab-ct" id="fabCt" aria-label="${t('เส้นชั้นความสูง', 'Contour lines')}"></button>
       <button type="button" class="fab fab-base" id="fabBase"></button>
       <a class="fab" href="#/summary" aria-label="${t('สร้างแผนที่สรุปเป็นรูป', 'Make a summary map picture')}">${icon('image')}</a>
       <button type="button" class="fab" id="fabFit" aria-label="${t('แสดงทุก Station', 'Show all stations')}">${icon('fit')}</button>
@@ -68,6 +73,7 @@ export async function render(root, ctx) {
   }
   if (m.hasStations()) m.fitStations();
   const geolOff = wireGeology(root, m);
+  const ctOff = wireContours(root, m);
 
   const chip = root.querySelector('#mapChip');
   const fab = root.querySelector('#fabMe');
@@ -105,7 +111,7 @@ export async function render(root, ctx) {
     else toast(t('ยังไม่มี Station บนแผนที่', 'No stations on the map yet'));
   };
 
-  return () => { abort.abort(); unsub(); geolOff(); m.destroy(); };
+  return () => { abort.abort(); unsub(); geolOff(); ctOff(); m.destroy(); };
 }
 
 // ---------- rock units (DMR 1:250,000) ----------
@@ -190,4 +196,58 @@ function wireGeology(root, m) {
   paint();
   if (on) geol.load().then(() => { draw(); checkRegion(); });
   return () => { map.off('moveend', onMove); map.off('click', onTap); };
+}
+
+// ---------- contour lines from the DEM ----------
+function wireContours(root, m) {
+  const map = m.map;
+  const btn = root.querySelector('#fabCt');
+  const hint = root.querySelector('#ctHint');
+  const pane = map.createPane('contours');
+  pane.style.zIndex = '450'; // over the rock units, under the pins
+  let on = store.getSettings().contourLayer === true;
+  let lyr = null;
+  const failing = new Map(); // tiles on screen with no lines: key → 'offline' | 'error'
+  const tkey = (c) => `${c.z}/${c.x}/${c.y}`;
+  const box = map.getContainer();
+  const isSat = () => box.classList.contains('is-sat');
+
+  const paint = () => {
+    btn.innerHTML = `${icon('contour')}<span>${t('คอนทัว', 'Contours')}</span>`;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+    let msg = '';
+    if (on && map.getZoom() < MIN_ZOOM) msg = t('ซูมเข้าอีกนิดเพื่อดูเส้นชั้นความสูง', 'Zoom in a little to see the contours');
+    else if (on && [...failing.values()].includes('offline')) msg = t('ไม่มีเน็ต และยังไม่มีความสูง (DEM) บริเวณนี้ในเครื่อง', 'No internet, and no heights (DEM) of this area on the phone');
+    else if (on && failing.size) msg = t('โหลดความสูง (DEM) บางส่วนไม่ได้', 'Some heights (DEM) could not be loaded');
+    hint.textContent = msg;
+    hint.classList.toggle('hidden', !msg);
+  };
+  const show = () => {
+    if (lyr) { map.removeLayer(lyr); lyr = null; }
+    failing.clear();
+    if (on) {
+      lyr = contourLayer({ isSat, onMissing: (r, c) => { failing.set(tkey(c), r); paint(); } });
+      lyr.on('tileunload', (e) => { if (failing.delete(tkey(e.coords))) paint(); });
+      lyr.addTo(map);
+    }
+    paint();
+  };
+  btn.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    on = !on;
+    store.updateSettings({ contourLayer: on });
+    show();
+    if (on) toast(t(`เส้นชั้นความสูงทุก ${INTERVAL} ม. เส้นหนาทุก ${INDEX} ม. (จาก DEM 30 ม.)`, `Contours every ${INTERVAL} m, thick lines every ${INDEX} m (from the 30 m DEM)`), 3000);
+  });
+  const onMove = () => { if (on) paint(); };
+  const onNet = () => { if (on) show(); };
+  map.on('zoomend moveend', onMove);
+  window.addEventListener('online', onNet);
+  // satellite imagery underneath takes lighter lines
+  let sat = isSat();
+  const watch = new MutationObserver(() => { if (isSat() !== sat) { sat = isSat(); lyr?.redraw(); } });
+  watch.observe(box, { attributes: true, attributeFilter: ['class'] });
+  show();
+  return () => { map.off('zoomend moveend', onMove); window.removeEventListener('online', onNet); watch.disconnect(); };
 }

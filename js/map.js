@@ -201,8 +201,8 @@ export function createMap(el, { interactive = true } = {}) {
         }
         markers.push({ mk, n: st.number || 0 });
       }
-      // join the stations in the order they were recorded
-      route = list.filter((st) => st.location).sort((x, y) => x.createdAt - y.createdAt)
+      // join the stations in station order (the order they were recorded, unless moved by hand)
+      route = list.filter((st) => st.location).sort((x, y) => (x.number || 0) - (y.number || 0) || x.createdAt - y.createdAt)
         .map((st) => [st.location.lat, st.location.lon]);
       if (route.length > 1) {
         // smoothFactor 0: keep every station as a corner of the line

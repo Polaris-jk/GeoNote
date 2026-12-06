@@ -84,3 +84,53 @@ export function emptyRows(mode = coordMode()) {
   if (mode === 'utm') return [['Grid Ref<small>—</small>', '— —', 'gr'], ['UTM', 'E —  N —', 'sub'], ['Lat/Long', '—', 'sub ll']];
   return [['Latitude', '—'], ['Longitude', '—']];
 }
+
+// ---------- typed coordinates ----------
+
+/**
+ * A latitude or longitude typed by hand: decimal degrees ("16.4741", "-0.5"), or degrees, minutes
+ * and seconds in any common writing ("14°24'42.18\"N", "14 24 42.18 N", "102d12m3.1sE", "14°24.703'").
+ * S and W (or a minus sign) make it negative. Returns degrees, or null when it cannot be read.
+ */
+export function parseDeg(text, isLat) {
+  let s = String(text ?? '').trim().toUpperCase().replace(/,(?=\d)/g, '.');
+  if (!s) return null;
+  // 102d12m3.08sE: letters as degree, minute and second marks (an S right before E/W is seconds)
+  s = s.replace(/(\d)\s*D(?=[\s\d.])/g, '$1° ').replace(/(\d)\s*M(?=[\s\d.])/g, "$1' ").replace(/(\d)S(?=\s*[NEW]\s*$)/, '$1" ');
+  let sign = 1;
+  const hemi = s.match(/[NSEW]/g);
+  if (hemi) {
+    if (hemi.length > 1) return null;
+    const h = hemi[0];
+    if ((isLat && (h === 'E' || h === 'W')) || (!isLat && (h === 'N' || h === 'S'))) return null;
+    if (h === 'S' || h === 'W') sign = -1;
+    s = s.replace(/[NSEW]/, ' ');
+  }
+  if (/^\s*-/.test(s)) { sign = -sign; s = s.replace('-', ' '); }
+  if (/[^\d.\s°º'′’"″”DMS]/.test(s.replace(/''/g, '"'))) return null;
+  const parts = s.match(/\d+(?:\.\d+)?|\.\d+/g);
+  if (!parts || parts.length > 3) return null;
+  const [d, m = 0, sec = 0] = parts.map(Number);
+  if (parts.length > 1 && (m >= 60 || sec >= 60 || !Number.isInteger(d))) return null;
+  if (parts.length > 2 && !Number.isInteger(m)) return null;
+  const v = sign * (d + m / 60 + sec / 3600);
+  return Math.abs(v) <= (isLat ? 90 : 180) ? v : null;
+}
+
+/** "16.4741, 102.8231" (or with DMS) pasted into one box → { lat, lon }, or null. */
+export function parseLatLonPair(text) {
+  const s = String(text ?? '').trim();
+  let parts;
+  if (s.includes(';')) parts = s.split(/\s*;\s*/);
+  else if (s.includes('.') && s.includes(',')) parts = s.split(/\s*,\s*/);
+  else if (/,\s/.test(s)) parts = s.split(/\s*,\s+/);
+  else if (/[NS]/i.test(s) && /[EW]/i.test(s)) parts = s.split(/(?<=[NS])\s*/i);
+  else parts = s.split(/\s+/);
+  parts = parts.filter((x) => x.trim());
+  if (parts.length !== 2) return null;
+  const lat = parseDeg(parts[0], true), lon = parseDeg(parts[1], false);
+  return lat != null && lon != null ? { lat, lon } : null;
+}
+
+/** Inside Thailand and its borders (to catch a wrong zone or a swapped number). */
+export const nearThailand = (lat, lon) => lat > 5 && lat < 21 && lon > 97 && lon < 106;

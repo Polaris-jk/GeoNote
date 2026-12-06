@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v2.0.0';
+const VERSION = 'geo-v2.1.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
@@ -55,9 +55,11 @@ const SHELL = [
   'js/pointtype.js',
   'js/errors.js',
   'js/dem.js',
+  'js/contours.js',
   'js/xsection.js',
   'js/views/section-view.js',
   'js/views/offline-dl.js',
+  'js/views/coord-sheet.js',
   'data/regions.json',
   'js/views/basemap-btn.js',
   'js/views/gps-view.js',

@@ -70,8 +70,8 @@ export function wireBasemapButton(btn, m) {
         </div>
         ${hereMissing && have.size ? `<button type="button" class="btn block" data-dl="${here.id}">${icon('download')}${t(`ดาวน์โหลดแผนที่${regionName(here)}`, `Download the ${regionName(here)} map`)}</button>` : ''}
         <div class="dem-box">
-          <b>${icon('section')}${t('ความสูงพื้นดิน (DEM) สำหรับภาพตัดขวาง', 'Ground heights (DEM) for cross sections')}</b>
-          <span>${demInfo.count ? t(`ในเครื่อง ${fmtSize(demInfo.bytes)}`, `On this phone: ${fmtSize(demInfo.bytes)}`) : t('ยังไม่มีในเครื่อง', 'None on this phone yet')} · ${t('โหลดบริเวณที่เห็นบนจอไว้ก่อนออกสนาม ภาพตัดขวางจะใช้ได้แม้ไม่มีเน็ต', 'Download the area on screen before fieldwork and cross sections work with no internet')}</span>
+          <b>${icon('section')}${t('ความสูงพื้นดิน (DEM) สำหรับภาพตัดขวางและคอนทัว', 'Ground heights (DEM) for cross sections and contours')}</b>
+          <span>${demInfo.count ? t(`ในเครื่อง ${fmtSize(demInfo.bytes)}`, `On this phone: ${fmtSize(demInfo.bytes)}`) : t('ยังไม่มีในเครื่อง', 'None on this phone yet')} · ${t('โหลดบริเวณที่เห็นบนจอไว้ก่อนออกสนาม ภาพตัดขวางและคอนทัวจะใช้ได้แม้ไม่มีเน็ต', 'Download the area on screen before fieldwork and cross sections and contours work with no internet')}</span>
           <button type="button" class="btn block" data-dem>${icon('download')}${t('ดาวน์โหลดความสูงบริเวณนี้', 'Download heights for this area')}</button>
         </div>
         <a class="btn block" href="#/settings" data-close>${t('ข้อมูลออฟไลน์ทุกภาค (Settings)', 'Offline data for every region (Settings)')}</a>

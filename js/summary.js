@@ -93,7 +93,7 @@ export async function renderSummary(o) {
   const [W, H] = FORMATS[format] || FORMATS.post;
   const story = format === 'story';
 
-  const stations = o.stations.filter((s) => s.location).sort((a, b) => a.createdAt - b.createdAt);
+  const stations = o.stations.filter((s) => s.location).sort((a, b) => (a.number || 0) - (b.number || 0) || a.createdAt - b.createdAt);
   if (!stations.length) throw new Error(t('ไม่มี Station ที่มีพิกัดในโปรเจกต์นี้', 'No station in this project has coordinates'));
 
   await loadFonts();
@@ -106,8 +106,8 @@ export async function renderSummary(o) {
   ctx.fillRect(0, 0, W, H);
 
   // ---------- numbers ----------
-  const first = stations[0].createdAt;
-  const last = stations[stations.length - 1].createdAt;
+  const first = Math.min(...stations.map((s) => s.createdAt));
+  const last = Math.max(...stations.map((s) => s.createdAt));
   let dist = 0;
   for (let i = 1; i < stations.length; i++) {
     const a = stations[i - 1].location, b = stations[i].location;

@@ -251,6 +251,72 @@ export async function prepare(points, { onProgress } = {}) {
   return { ok: false, reason };
 }
 
+// ---------- heights over a map tile (contour lines) ----------
+
+const inflight = new Map(); // kvKey → promise of the decoded tile, so tiles drawn together share one download
+
+function decodedFor(src, k, online) {
+  const key = kvKey(src, k);
+  if (memory.has(key)) { const d = memory.get(key); remember(key, d); return Promise.resolve(d); }
+  if (inflight.has(key)) return inflight.get(key);
+  const p = (async () => {
+    let rec = await readStored(src, k);
+    if (!rec) {
+      if (!online) { const e = new Error('offline'); e.offline = true; throw e; }
+      rec = await fetchTile(src, k);
+      await store(src, k, rec).catch(() => {});
+    }
+    return decodedTile(src, k, rec);
+  })();
+  inflight.set(key, p);
+  p.then(() => inflight.delete(key), () => inflight.delete(key));
+  return p;
+}
+
+let gridSrc = null; // the source that answered last: tried first next time
+
+/**
+ * Heights over a box of map pixels at map zoom `z` (256 px tiles): { x0, y0, x1, y1 } are global pixel
+ * positions. Resolves { ok: true, source, scale, at(X, Y) } where at() reads the height (m) at a map
+ * pixel and scale is DEM pixels per map pixel; or { ok: false, reason: 'offline' | 'error' | 'far' }.
+ */
+export async function gridFor(z, { x0, y0, x1, y1 }, padDem = 3) {
+  const online = navigator.onLine !== false;
+  let reason = online ? 'error' : 'offline';
+  const order = gridSrc ? [gridSrc, ...SOURCES.filter((s) => s !== gridSrc)] : SOURCES;
+  for (const src of order) {
+    const scale = (src.size * 2 ** src.z) / (256 * 2 ** z);
+    const T = src.size;
+    const a = Math.floor((x0 * scale - padDem) / T), b = Math.floor((x1 * scale + padDem) / T);
+    const c = Math.floor((y0 * scale - padDem) / T), d = Math.floor((y1 * scale + padDem) / T);
+    if ((b - a + 1) * (d - c + 1) > 16) return { ok: false, reason: 'far' };
+    const keys = [];
+    for (let x = a; x <= b; x++) for (let y = c; y <= d; y++) keys.push(`${x}/${y}`);
+    try {
+      const got = await Promise.all(keys.map((k) => decodedFor(src, k, online)));
+      const tiles = new Map(keys.map((k, i) => [k, got[i]]));
+      gridSrc = src;
+      const val = (i, j) => {
+        const tx = Math.floor(i / T), ty = Math.floor(j / T);
+        const t1 = tiles.get(`${tx}/${ty}`);
+        if (!t1) return NaN;
+        if (t1.empty) return 0;
+        return t1.e[(j - ty * T) * T + (i - tx * T)];
+      };
+      const at = (X, Y) => {
+        const fx = X * scale - 0.5, fy = Y * scale - 0.5;
+        const i0 = Math.floor(fx), j0 = Math.floor(fy);
+        const wx = fx - i0, wy = fy - j0;
+        return (val(i0, j0) * (1 - wx) + val(i0 + 1, j0) * wx) * (1 - wy) + (val(i0, j0 + 1) * (1 - wx) + val(i0 + 1, j0 + 1) * wx) * wy;
+      };
+      return { ok: true, source: src, scale, at };
+    } catch (err) {
+      if (!err?.offline) reason = 'error';
+    }
+  }
+  return { ok: false, reason };
+}
+
 /** How many tiles an area download would take (with the first source). */
 export const tileCount = (bounds) => tilesForBounds(bounds, SOURCES[0]).length;
 

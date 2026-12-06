@@ -97,3 +97,41 @@ export function gridRef(u) {
     mgrs: `${u.zone}${u.band}${col}${row}${e5}${n5}`,
   };
 }
+
+// ---------- UTM → latitude/longitude (typed coordinates) ----------
+const BETA = [
+  0,
+  n / 2 - (2 * n2) / 3 + (37 * n3) / 96 - n4 / 360 - (81 * n5) / 512 + (96199 * n6) / 604800,
+  n2 / 48 + n3 / 15 - (437 * n4) / 1440 + (46 * n5) / 105 - (1118711 * n6) / 3870720,
+  (17 * n3) / 480 - (37 * n4) / 840 - (209 * n5) / 4480 + (5569 * n6) / 90720,
+  (4397 * n4) / 161280 - (11 * n5) / 504 - (830251 * n6) / 7257600,
+  (4583 * n5) / 161280 - (108847 * n6) / 3991680,
+  (20648693 * n6) / 638668800,
+];
+
+/** UTM (WGS84) → { lat, lon } in degrees. `south` for the southern hemisphere. */
+export function fromUTM(zone, easting, northing, south = false) {
+  if (!(zone >= 1 && zone <= 60) || !Number.isFinite(easting) || !Number.isFinite(northing)) return null;
+  const xi = (northing - (south ? 10000000 : 0)) / (k0 * A);
+  const eta = (easting - 500000) / (k0 * A);
+  let xiP = xi, etaP = eta;
+  for (let j = 1; j <= 6; j++) {
+    xiP -= BETA[j] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta);
+    etaP -= BETA[j] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta);
+  }
+  const tauP = Math.sin(xiP) / Math.sqrt(Math.sinh(etaP) ** 2 + Math.cos(xiP) ** 2);
+  const lam = Math.atan2(Math.sinh(etaP), Math.cos(xiP));
+  // conformal → geographic latitude (Newton, Karney 2011 eq. 19–21)
+  const e2 = e * e;
+  let tau = tauP;
+  for (let k = 0; k < 8; k++) {
+    const s = Math.sinh(e * Math.atanh((e * tau) / Math.sqrt(1 + tau * tau)));
+    const tp = tau * Math.sqrt(1 + s * s) - s * Math.sqrt(1 + tau * tau);
+    const d = ((tauP - tp) / Math.sqrt(1 + tp * tp)) * ((1 + (1 - e2) * tau * tau) / ((1 - e2) * Math.sqrt(1 + tau * tau)));
+    tau += d;
+    if (Math.abs(d) < 1e-14) break;
+  }
+  const lat = (Math.atan(tau) * 180) / Math.PI;
+  const lon = normLon((zone - 1) * 6 - 180 + 3 + (lam * 180) / Math.PI);
+  return { lat, lon };
+}

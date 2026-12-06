@@ -28,7 +28,7 @@ const SAMPLE_COLS = ['project', 'sample_id', 'station', 'note', 'lithology', 'la
 const PHOTO_COLS = ['project', 'file', 'station', 'photo_no', 'width', 'height', 'taken_local', 'added_utc', 'bearing_deg', 'bearing_src'];
 // bearing_src: exif = written by the camera, auto = read when the camera button was tapped, camera = in-app camera at the shutter, aimed = set by aiming (before v0.6)
 
-const ELEV_REF = { msl: 'MSL (device)', egm96: 'MSL (EGM96 from ellipsoid)', ellipsoid: 'WGS84 ellipsoid' };
+const ELEV_REF = { msl: 'MSL (device)', egm96: 'MSL (EGM96 from ellipsoid)', ellipsoid: 'WGS84 ellipsoid', typed: 'Typed by hand', dem: 'DEM (Copernicus GLO-30 / SRTM)' };
 
 function place(st) {
   const L = st.location;
@@ -146,7 +146,8 @@ function featureCollection(name, rows) {
 
 const xmlEsc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const byTime = (a, b) => recorded(a) - recorded(b);
+// the route follows the station numbers (the recorded order, unless a station was moved by hand)
+const byTime = (a, b) => (a.number || 0) - (b.number || 0) || recorded(a) - recorded(b);
 
 function describe(st) {
   const m = (st.measurements || []).filter(hasMeasurement);
@@ -309,7 +310,7 @@ stations.geojson    Stations as points (WGS84). Drag into QGIS / ArcGIS.
 structures.geojson  One point per strike/dip measurement (right-hand rule).
 structures.csv      Same as CSV. method = sensor (measured with the phone) or manual (typed).
 samples.csv         Sample IDs with station and location.
-stations.kml        Open in Google Earth (stations + route in recorded order).
+stations.kml        Open in Google Earth (stations + route in station order).
 stations.gpx        Waypoints + route for GPS apps.
 photos/             Photos named <station>_<nn>.jpg, listed in photos.csv (bearing_deg = direction
                     the camera faced, true north when a declination is set in GeoNote).

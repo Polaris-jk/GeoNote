@@ -6,12 +6,13 @@ import * as geol from '../geology.js';
 import * as store from '../store.js';
 import * as gps from '../gps.js';
 import { coordMode, coordRows, emptyRows } from '../coords.js';
-import { LITHOLOGY, lithologyArea, WEATHERING, STRUCTURE_TYPES, COLORS, lithInfo } from '../vocab.js';
+import { LITHOLOGY, lithologyArea, WEATHERING, STRUCTURE_TYPES, COLORS, lithInfo, lithName } from '../vocab.js';
 import { icon, strikeDipSymbol } from '../icons.js';
 import { setHeader, toast, confirmSheet } from '../ui.js';
 import { openGallery } from '../gallery.js';
 import { openClino } from './clino.js';
 import { openCamera } from './camera.js';
+import { openCoordSheet, typedLocation } from './coord-sheet.js';
 import { finishStation, canAutoSave } from '../smartauto.js';
 import { esc, pad, debounce, parseNum, trim1, fmtClock, fmtDay, uuid } from '../util.js';
 import { strikeToDipDir, dipDirToStrike, accClass, fmtAcc } from '../geomath.js';
@@ -89,6 +90,16 @@ export async function render(root, ctx, id) {
       <div id="locProg"></div>
       <p class="loc-note" id="locNote"></p>
       <div class="btn-row" id="locBtns"></div>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h">${t('ลำดับ', 'Order')}</h2>
+      <div class="order-row">
+        <button type="button" class="btn ord-up" data-act="ord-up" aria-label="${t('ย้ายขึ้นไปก่อนหน้า 1 ลำดับ', 'Move one place earlier')}">${icon('back')}</button>
+        <span class="select"><select id="ordSel" aria-label="${t('หมายเลข Station', 'Station number')}"></select></span>
+        <button type="button" class="btn ord-down" data-act="ord-down" aria-label="${t('ย้ายลงไปถัดไป 1 ลำดับ', 'Move one place later')}">${icon('back')}</button>
+      </div>
+      <p class="hint">${t('ย้าย Station นี้ไปเป็นหมายเลขอื่น Station ที่อยู่ระหว่างทางจะเลื่อนตามกัน เส้นทางบนแผนที่เดินตามลำดับนี้ รหัสตัวอย่างหินที่ตั้งไว้แล้วไม่เปลี่ยน', 'Move this station to another number; the stations in between shift along. The route on the map follows this order. Sample codes already given do not change.')}</p>
     </section>
 
     <section class="sec">
@@ -191,15 +202,17 @@ export async function render(root, ctx, id) {
     q('#locProg').innerHTML = '';
     if (L) {
       tag.className = `fix-tag q-${accClass(L.acc)}`;
-      tag.textContent = L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix');
-      q('#locNote').textContent = t(`ปักพิกัดเมื่อ ${fmtClock(L.time, true)}, ${fmtDay(L.time)}${L.method === 'average' && L.spread != null ? `, กระจาย ${L.spread.toFixed(1)} m` : ''} (GPS ปิดแล้ว)`, `Fixed at ${fmtClock(L.time, true)}, ${fmtDay(L.time)}${L.method === 'average' && L.spread != null ? `, spread ${L.spread.toFixed(1)} m` : ''} (GPS off)`);
+      tag.textContent = L.method === 'typed' ? t('กรอกเอง', 'typed in') : L.method === 'average' ? t(`เฉลี่ย ${L.n} ค่า`, `average of ${L.n}`) : t('ค่าเดียว', 'single fix');
+      if (L.method === 'typed') q('#locNote').textContent = t(`กรอกพิกัดเมื่อ ${fmtClock(L.time)}, ${fmtDay(L.time)}${L.altRef === 'dem' ? ' · ความสูงจาก DEM' : ''}`, `Typed in at ${fmtClock(L.time)}, ${fmtDay(L.time)}${L.altRef === 'dem' ? ' · altitude from the DEM' : ''}`);
+      else q('#locNote').textContent = t(`ปักพิกัดเมื่อ ${fmtClock(L.time, true)}, ${fmtDay(L.time)}${L.method === 'average' && L.spread != null ? `, กระจาย ${L.spread.toFixed(1)} m` : ''} (GPS ปิดแล้ว)`, `Fixed at ${fmtClock(L.time, true)}, ${fmtDay(L.time)}${L.method === 'average' && L.spread != null ? `, spread ${L.spread.toFixed(1)} m` : ''} (GPS off)`);
     } else {
       tag.className = 'fix-tag';
       tag.textContent = t('ยังไม่มีพิกัด', 'No position');
       q('#locNote').textContent = t('แตะ จับพิกัด เมื่ออยู่ที่ outcrop', 'Tap Get position when you are at the outcrop');
     }
     btns.innerHTML = `<button type="button" class="btn" data-act="recap">${icon('locate')}${L ? t('จับพิกัดใหม่', 'Re-take position') : t('จับพิกัด', 'Get position')}</button>
-      <button type="button" class="btn" data-act="avg">${icon('target')}${t('เฉลี่ย 10 วินาที', 'Average 10 s')}</button>`;
+      <button type="button" class="btn" data-act="avg">${icon('target')}${t('เฉลี่ย 10 วินาที', 'Average 10 s')}</button>
+      <button type="button" class="btn span2" data-act="type-loc">${icon('edit')}${L ? t('แก้พิกัดเอง', 'Edit coordinates') : t('กรอกพิกัดเอง', 'Type coordinates')}</button>`;
   }
 
   function showProgress(fix, pct, text) {
@@ -260,6 +273,46 @@ export async function render(root, ctx, id) {
       if (err.name !== 'AbortError') toast(gps.GPS_ERRORS[err.message] || t(`GPS ผิดพลาด: ${err.message}`, `GPS error: ${err.message}`), 4000);
     }
     if (!closed) renderLocation();
+  }
+
+  // ---------- coordinates typed by hand ----------
+  async function typeLocation() {
+    if (gps.isRunning()) return;
+    const all = st.location ? null : (await store.listStations()).find((x) => x.location);
+    const r = await openCoordSheet({ title: st.location ? t('แก้พิกัดเอง', 'Edit coordinates') : t('กรอกพิกัดเอง', 'Type coordinates'), initial: st.location, near: all?.location });
+    if (!r || closed) return;
+    const loc = await typedLocation(r);
+    await applyFix(loc, t(`บันทึกพิกัดที่กรอกแล้ว${loc.altRef === 'dem' ? ` ความสูง ${Math.round(loc.alt)} ม. จาก DEM` : ''}`, `Typed coordinates saved${loc.altRef === 'dem' ? `, altitude ${Math.round(loc.alt)} m from the DEM` : ''}`));
+    if (!closed) renderLocation();
+  }
+
+  // ---------- order: move to another station number ----------
+  let order = [];
+  async function paintOrder() {
+    order = (await store.listStations()).sort((a, b) => a.number - b.number);
+    if (closed) return;
+    const sel = q('#ordSel');
+    sel.innerHTML = order.map((x) => {
+      const me = x.id === st.id;
+      const lith = me ? '' : lithName(x);
+      return `<option value="${x.number}"${me ? ' selected' : ''}>${String(x.number).padStart(3, '0')}  ${me ? t('· Station นี้', '· this station') : `· ${esc(x.code)}${lith ? ` ${esc(lith)}` : ''}`}</option>`;
+    }).join('');
+    const i = order.findIndex((x) => x.id === st.id);
+    q('[data-act=ord-up]').disabled = i <= 0;
+    q('[data-act=ord-down]').disabled = i < 0 || i >= order.length - 1;
+  }
+  async function moveTo(num) {
+    if (num === st.number) return;
+    autosave.cancel();
+    await saveNow();
+    const was = st.code;
+    const changed = await store.moveStation(st, num);
+    if (!changed.length || closed) return;
+    store.freshIds.delete(st.id);
+    const b = document.querySelector('.hdr-st b');
+    if (b) b.textContent = String(st.number).padStart(3, '0');
+    toast(t(`ย้าย ${was} เป็น ${st.code} แล้ว${changed.length > 1 ? ` (เลื่อนตาม ${changed.length - 1} จุด)` : ''}`, `${was} is now ${st.code}${changed.length > 1 ? ` (${changed.length - 1} other${changed.length > 2 ? 's' : ''} shifted)` : ''}`), 3000);
+    paintOrder();
   }
 
   // ---------- point type: Station / Check point ----------
@@ -536,6 +589,12 @@ export async function render(root, ctx, id) {
       st.samples.splice(i, 1);
       renderSamples();
       touch();
+    } else if (act === 'type-loc') {
+      typeLocation();
+    } else if (act === 'ord-up' || act === 'ord-down') {
+      const nums = order.map((x) => x.number);
+      const i = nums.indexOf(st.number) + (act === 'ord-up' ? -1 : 1);
+      if (i >= 0 && i < nums.length) moveTo(nums[i]);
     } else if (act === 'recap') {
       locateHere(false);
     } else if (act === 'avg') {
@@ -596,6 +655,8 @@ export async function render(root, ctx, id) {
   window.addEventListener('pagehide', onHide);
 
   renderLocation();
+  paintOrder();
+  q('#ordSel').addEventListener('change', (e) => { e.stopPropagation(); moveTo(Number(e.target.value)); });
   syncChips();
   paintKind();
   renderMeasurements();

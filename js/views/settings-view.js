@@ -224,7 +224,7 @@ export async function render(root) {
     // ground heights for cross sections: kept by area (map button on the Map screen), not by region
     const d = await dem.storedInfo();
     rows.push(`<div class="reg-row">
-        <div class="reg-name"><b>${t('ความสูงพื้นดิน (DEM)', 'Ground heights (DEM)')}</b><small>${t('สำหรับภาพตัดขวาง เก็บเป็นบริเวณ ดาวน์โหลดที่ปุ่มแผนที่ในหน้า Map', 'For cross sections, kept by area: download with the map button on the Map screen')}</small></div>
+        <div class="reg-name"><b>${t('ความสูงพื้นดิน (DEM)', 'Ground heights (DEM)')}</b><small>${t('สำหรับภาพตัดขวางและคอนทัว เก็บเป็นบริเวณ ดาวน์โหลดที่ปุ่มแผนที่ในหน้า Map', 'For cross sections and contours, kept by area: download with the map button on the Map screen')}</small></div>
         <div class="reg-state"><span class="${d.count ? 'ok' : ''}">${d.count ? t(`ในเครื่อง ${fmtSize(d.bytes)}`, `${fmtSize(d.bytes)} on this phone`) : t('ยังไม่มี', 'none yet')}</span></div>
         <div class="reg-btns">${d.count ? `<button type="button" class="btn sm" data-rmdem aria-label="${t('ลบความสูงพื้นดินทั้งหมด', 'Delete all ground heights')}">${icon('trash')}</button>` : ''}</div>
       </div>`);
