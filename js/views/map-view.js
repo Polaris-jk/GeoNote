@@ -213,7 +213,7 @@ function wireContours(root, m) {
   const isSat = () => box.classList.contains('is-sat');
 
   const paint = () => {
-    btn.innerHTML = `${icon('contour')}<span>${t('คอนทัว', 'Contours')}</span>`;
+    btn.innerHTML = `${icon('contour')}<span>Contour</span>`;
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', String(on));
     let msg = '';

@@ -277,8 +277,8 @@ let gridSrc = null; // the source that answered last: tried first next time
 
 /**
  * Heights over a box of map pixels at map zoom `z` (256 px tiles): { x0, y0, x1, y1 } are global pixel
- * positions. Resolves { ok: true, source, scale, at(X, Y) } where at() reads the height (m) at a map
- * pixel and scale is DEM pixels per map pixel; or { ok: false, reason: 'offline' | 'error' | 'far' }.
+ * positions. Resolves { ok: true, source, scale, at(X, Y), val(i, j) } where at() reads the height (m)
+ * at a map pixel, val() the height of DEM pixel (i, j) as stored, and scale is DEM pixels per map pixel; or { ok: false, reason: 'offline' | 'error' | 'far' }.
  */
 export async function gridFor(z, { x0, y0, x1, y1 }, padDem = 3) {
   const online = navigator.onLine !== false;
@@ -309,7 +309,7 @@ export async function gridFor(z, { x0, y0, x1, y1 }, padDem = 3) {
         const wx = fx - i0, wy = fy - j0;
         return (val(i0, j0) * (1 - wx) + val(i0 + 1, j0) * wx) * (1 - wy) + (val(i0, j0 + 1) * (1 - wx) + val(i0 + 1, j0 + 1) * wx) * wy;
       };
-      return { ok: true, source: src, scale, at };
+      return { ok: true, source: src, scale, at, val };
     } catch (err) {
       if (!err?.offline) reason = 'error';
     }

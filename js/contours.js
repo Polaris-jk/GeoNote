@@ -1,10 +1,14 @@
 // Contour lines drawn from the DEM (js/dem.js), tile by tile, for the Map screen.
 //
 // Every 20 m, with the lines on whole hundreds (index contours) thicker, darker and labelled.
-// Each map tile reads the heights it covers, smooths them a little (3 × 3 over one DEM pixel, so
-// trees and roofs in the surface model do not make rings in flat paddy country), traces the lines
-// with marching squares and joins the pieces into lines before drawing them. Samples sit on the
-// tile edges, so lines meet the next tile exactly.
+// Done the way GDAL / QGIS "Contour" does it: marching squares straight on the DEM's own grid
+// (one sample per DEM pixel, at the pixel centres), not on a resampled picture. Before tracing the
+// grid gets a light 3 × 3 smoothing, so trees and roofs in the surface model do not make rings
+// in flat paddy country. The pieces are joined into lines, and when zoomed in far enough that one
+// DEM pixel is several screen pixels the lines are rounded (Chaikin) instead of showing the
+// corners of the 30 m grid.
+// Each tile traces a few DEM pixels beyond its edges and is clipped to its square, so a line is
+// traced the same way in the tiles on both sides of an edge and meets itself exactly.
 // The heights come from the same tiles as the cross section and are kept on the phone the same way,
 // so contours of an area seen once (or downloaded with the map button) work with no internet.
 
@@ -25,16 +29,15 @@ export function contourStyle(onSat) {
 // ---------- tracing ----------
 
 /**
- * Lines of equal height through a grid of (n + 1) × (n + 1) heights (row by row, NaN = no data),
- * spaced `step` pixels apart. Returns [{ level, pts: [x, y, x, y, …], closed }].
+ * Lines of equal height through a grid of W × R heights (row by row, NaN = no data). Points are in
+ * grid units (column, row). Returns [{ level, pts: [x, y, x, y, …], closed }].
  */
-export function trace(H, n, step, interval = INTERVAL) {
-  const W = n + 1;
+export function trace(H, W, R, interval = INTERVAL) {
   const byLevel = new Map(); // level → [edgeA, edgeB, …] (pairs)
   const hKey = (i, j) => (j * W + i) * 2;
   const vKey = (i, j) => (j * W + i) * 2 + 1;
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
+  for (let j = 0; j < R - 1; j++) {
+    for (let i = 0; i < W - 1; i++) {
       const a = H[j * W + i], b = H[j * W + i + 1], c = H[(j + 1) * W + i + 1], d = H[(j + 1) * W + i];
       if (!(a === a && b === b && c === c && d === d)) continue; // a NaN corner: no data here
       const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
@@ -68,7 +71,7 @@ export function trace(H, n, step, interval = INTERVAL) {
     const v = e & 1, cell = e >> 1, i = cell % W, j = (cell - i) / W;
     const h0 = H[j * W + i], h1 = v ? H[(j + 1) * W + i] : H[j * W + i + 1];
     const f = h1 === h0 ? 0.5 : Math.min(1, Math.max(0, (L - h0) / (h1 - h0)));
-    return v ? [i * step, (j + f) * step] : [(i + f) * step, j * step];
+    return v ? [i, j + f] : [i + f, j];
   };
   for (const [L, segs] of byLevel) {
     const m = segs.length / 2;
@@ -125,27 +128,61 @@ function along(p, d) {
 
 // ---------- drawing one tile ----------
 
-/** Heights of map tile (x, y, z) on a grid, smoothed over one DEM pixel. */
-async function tileHeights(coords) {
+/** Chaikin corner cutting; the ends of an open line stay where they are. */
+function chaikin(p, closed, rounds) {
+  for (let r = 0; r < rounds; r++) {
+    const n = p.length / 2;
+    if (n < 3) return p;
+    const q = closed ? [] : [p[0], p[1]];
+    const last = closed ? n : n - 1;
+    for (let k = 0; k < last; k++) {
+      const x0 = p[2 * k], y0 = p[2 * k + 1];
+      const k1 = (k + 1) % n, x1 = p[2 * k1], y1 = p[2 * k1 + 1];
+      q.push(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1, 0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1);
+    }
+    if (closed) q.push(q[0], q[1]);
+    else { q.splice(2, 2); q.splice(q.length - 2, 2); q.push(p[p.length - 2], p[p.length - 1]); }
+    p = q;
+  }
+  return p;
+}
+
+const PAD = 6; // DEM pixels traced beyond each tile edge
+
+/** Contour lines of map tile (x, y, z) in tile pixels, or { ok: false, reason }. */
+async function tileLines(coords) {
   const x0 = coords.x * 256, y0 = coords.y * 256;
-  const g = await dem.gridFor(coords.z, { x0, y0, x1: x0 + 256, y1: y0 + 256 });
+  const g = await dem.gridFor(coords.z, { x0, y0, x1: x0 + 256, y1: y0 + 256 }, PAD + 2);
   if (!g.ok) return g;
-  // about 1.5 DEM pixels between samples, at least one map pixel, at most eight
-  const want = Math.min(8, Math.max(1, 1.5 / g.scale));
-  const n = Math.max(32, Math.round(256 / want));
-  const step = 256 / n;
-  const o = 1 / g.scale; // one DEM pixel, in map pixels
-  const H = new Float32Array((n + 1) * (n + 1));
-  for (let j = 0; j <= n; j++) {
-    const Y = y0 + j * step;
-    for (let i = 0; i <= n; i++) {
-      const X = x0 + i * step;
-      H[j * (n + 1) + i] = (4 * g.at(X, Y)
-        + 2 * (g.at(X - o, Y) + g.at(X + o, Y) + g.at(X, Y - o) + g.at(X, Y + o))
-        + g.at(X - o, Y - o) + g.at(X + o, Y - o) + g.at(X - o, Y + o) + g.at(X + o, Y + o)) / 16;
+  const s = g.scale; // DEM pixels per map pixel
+  // DEM pixels whose centres fall in the tile, plus PAD all round
+  const i0 = Math.floor(x0 * s - 0.5) - PAD, i1 = Math.ceil((x0 + 256) * s - 0.5) + PAD;
+  const j0 = Math.floor(y0 * s - 0.5) - PAD, j1 = Math.ceil((y0 + 256) * s - 0.5) + PAD;
+  const W = i1 - i0 + 1, R = j1 - j0 + 1;
+  const raw = new Float32Array(W * R);
+  for (let j = 0; j < R; j++) for (let i = 0; i < W; i++) raw[j * W + i] = g.val(i0 + i, j0 + j);
+  // light 3 × 3 smoothing (1-2-1), edges and missing data left as they are
+  const H = new Float32Array(W * R);
+  for (let j = 0; j < R; j++) {
+    for (let i = 0; i < W; i++) {
+      const k = j * W + i;
+      if (i === 0 || j === 0 || i === W - 1 || j === R - 1) { H[k] = raw[k]; continue; }
+      H[k] = (4 * raw[k] + 2 * (raw[k - 1] + raw[k + 1] + raw[k - W] + raw[k + W])
+        + raw[k - W - 1] + raw[k - W + 1] + raw[k + W - 1] + raw[k + W + 1]) / 16;
     }
   }
-  return { ok: true, H, n, step };
+  const cell = 1 / s; // one DEM pixel, in map pixels
+  const rounds = cell > 6 ? 3 : cell > 2.5 ? 2 : cell > 1.2 ? 1 : 0;
+  const lines = trace(H, W, R).filter((l) => !(l.closed && l.pts.length < 10)); // single-pixel specks
+  for (const l of lines) {
+    const p = l.pts;
+    for (let k = 0; k < p.length; k += 2) {
+      p[k] = (i0 + p[k] + 0.5) / s - x0;
+      p[k + 1] = (j0 + p[k + 1] + 0.5) / s - y0;
+    }
+    l.pts = chaikin(p, l.closed, rounds);
+  }
+  return { ok: true, lines };
 }
 
 function drawTile(canvas, lines, dpr, style) {
@@ -154,7 +191,7 @@ function drawTile(canvas, lines, dpr, style) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   const path = (p) => { ctx.moveTo(p[0], p[1]); for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]); };
-  const keep = lines.filter((l) => !(l.closed && lengthOf(l.pts) < 14)); // specks from noise
+  const keep = lines;
   ctx.beginPath();
   for (const l of keep) if (l.level % INDEX) path(l.pts);
   ctx.strokeStyle = style.minor; ctx.lineWidth = 0.9; ctx.stroke();
@@ -198,8 +235,8 @@ export function contourLayer({ isSat = () => false, onMissing } = {}) {
       const c = document.createElement('canvas');
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       c.width = 256 * dpr; c.height = 256 * dpr;
-      tileHeights(coords).then((r) => {
-        if (r.ok) drawTile(c, trace(r.H, r.n, r.step), dpr, contourStyle(isSat()));
+      tileLines(coords).then((r) => {
+        if (r.ok) drawTile(c, r.lines, dpr, contourStyle(isSat()));
         else onMissing?.(r.reason, coords);
         done(null, c);
       }, () => { onMissing?.('error', coords); done(null, c); });
