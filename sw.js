@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v2.1.8';
+const VERSION = 'geo-v2.1.9';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
@@ -129,18 +129,26 @@ const STATIC = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    // cache: 'reload' skips the browser's HTTP cache, so a new version never keeps an old file
-    const fresh = (f) => new Request(f, { cache: 'reload' });
     const shell = await caches.open(SHELL_CACHE);
-    await shell.addAll(SHELL.map(fresh));
+    await Promise.all(SHELL.map((f) => store(shell, f)));
     // the static set is downloaded only for the files this phone does not have yet
     const stat = await caches.open(STATIC_CACHE);
     const have = new Set((await stat.keys()).map((r) => new URL(r.url).pathname));
     const base = new URL('./', self.location).pathname;
-    await stat.addAll(STATIC.filter((f) => !have.has(base + f)).map(fresh));
+    await Promise.all(STATIC.filter((f) => !have.has(base + f)).map((f) => store(stat, f)));
     await self.skipWaiting();
   })());
 });
+
+// Like cache.add, but never keeps a redirected response. Cloudflare Pages redirects
+// /index.html to / (and would do the same to any other .html file or folder), and Safari
+// refuses to open a page from a redirected service-worker response.
+// cache: 'reload' skips the browser's HTTP cache, so a new version never keeps an old file.
+async function store(cache, f) {
+  const res = await fetch(new Request(f, { cache: 'reload' }));
+  if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
+  await cache.put(f, await clean(res));
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
@@ -180,17 +188,20 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // Cloudflare redirects /index.html to /, and Safari refuses to open a page from a
     // service worker response that was redirected. Hand it a clean copy.
-    event.respondWith(caches.match('index.html').then((r) => (r ? clean(r) : fetch(req))));
+    event.respondWith((async () => {
+      const r = (await caches.match('./')) || (await caches.match('index.html'));
+      return r ? clean(r) : fetch(req);
+    })());
     return;
   }
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)),
+    caches.match(req, { ignoreSearch: true }).then((r) => (r ? clean(r) : fetch(req))),
   );
 });
 
 async function clean(res) {
   if (!res.redirected) return res;
-  return new Response(await res.blob(), { status: 200, statusText: 'OK', headers: res.headers });
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
 let puts = 0;
