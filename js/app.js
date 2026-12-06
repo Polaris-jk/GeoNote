@@ -19,6 +19,7 @@ import * as sectionView from './views/section-view.js';
 import * as settingsView from './views/settings-view.js';
 import * as projectsView from './views/projects-view.js';
 import { t, getLang, setLang } from './i18n.js';
+import { registerServiceWorker } from './update.js';
 
 const ROUTES = {
   gps: gpsView.render,
@@ -109,34 +110,6 @@ async function route() {
   });
 }
 
-// A new version: the phone has downloaded it in the background. Offer to switch now, but never
-// reload by itself — someone may be typing field notes.
-function registerServiceWorker() {
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker:', err));
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBar(); });
-}
-function showUpdateBar() {
-  if (document.getElementById('updBar')) return;
-  const bar = document.createElement('div');
-  bar.id = 'updBar';
-  bar.setAttribute('role', 'status');
-  bar.innerHTML = `<span>${t('มี GeoNote เวอร์ชันใหม่', 'A new version of GeoNote is ready')}</span>
-    <button type="button" class="upd-go">${t('อัปเดตเลย', 'Update now')}</button>
-    <button type="button" class="upd-x" aria-label="${t('ไว้ทีหลัง', 'Later')}">${icon('close')}</button>`;
-  bar.addEventListener('click', (e) => {
-    if (e.target.closest('.upd-x')) { bar.remove(); return; }
-    if (!e.target.closest('.upd-go')) return;
-    // the station form saves as you type, but give it a moment to finish
-    if (document.querySelector('.view-stationEdit .save-state.saving')) {
-      toast(t('กำลังบันทึก รอสักครู่แล้วกดอีกครั้ง', 'Still saving. Tap again in a moment.'));
-      return;
-    }
-    location.reload();
-  });
-  document.body.appendChild(bar);
-}
 
 // ---------- loading screen ----------
 // Shown once per launch for at least SPLASH_MS, and until the first screen has drawn.

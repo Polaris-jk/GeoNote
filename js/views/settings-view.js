@@ -8,6 +8,7 @@ import { openCalibration } from './clino.js';
 import * as offline from '../offlinemap.js';
 import * as geol from '../geology.js';
 import * as dem from '../dem.js';
+import * as upd from '../update.js';
 import { THEMES, PICKABLE, DEFAULT_THEME, themeName } from '../themes.js';
 import { downloadRegion } from './offline-dl.js';
 import { REGIONS, regionById, regionName, regionNote, manifest } from '../regions.js';
@@ -35,6 +36,10 @@ export async function render(root) {
         <img src="icons/splash-264.png" alt="" width="60" height="60">
         <div><p class="ac-name">GeoNote <span>v${store.APP_VERSION}</span></p>
         <p class="ac-tag">${t('สมุดสนามธรณีวิทยาดิจิทัล', 'Digital geological field notebook')}</p></div>
+      </div>
+      <div class="ac-upd">
+        <button type="button" class="btn sm" id="btnUpd">${icon('refresh')}${t('ตรวจหาอัปเดต', 'Check for updates')}</button>
+        <button type="button" class="link-btn" id="btnReinstall">${t('ยังเป็นรุ่นเก่า? โหลดไฟล์แอปใหม่', 'Still old? Reload the app files')}</button>
       </div>
       <div class="ac-dev">
         <p class="ac-by">Developed by</p>
@@ -128,6 +133,20 @@ export async function render(root) {
       <div class="err-box" id="errBox"></div>
     </section>
   </div>`;
+  root.querySelector('#btnUpd').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    const r = await upd.checkNow();
+    b.disabled = false;
+    toast(r === 'found' ? t('พบรุ่นใหม่ กำลังดาวน์โหลด แอปจะเปิดใหม่เอง', 'New version found. Downloading; the app reopens by itself')
+      : r === 'offline' ? t('ไม่มีเน็ต ตรวจหาอัปเดตไม่ได้', 'No internet: cannot check for updates')
+        : t(`เป็นรุ่นล่าสุดแล้ว (v${store.APP_VERSION})`, `Up to date (v${store.APP_VERSION})`), 3500);
+  });
+  root.querySelector('#btnReinstall').addEventListener('click', async () => {
+    if (!navigator.onLine) { toast(t('ต้องต่อเน็ตก่อน', 'Connect to the internet first')); return; }
+    if (!(await confirmSheet(t('โหลดไฟล์แอปใหม่จากเว็บ?\nStation รูปถ่าย โปรเจกต์ และแผนที่ที่โหลดไว้ยังอยู่ครบ', 'Reload the app files from the website?\nStations, photos, projects and downloaded maps stay on the phone.'), { ok: t('โหลดใหม่', 'Reload'), danger: false }))) return;
+    await upd.reinstallFiles();
+  });
 
   function renderCal() {
     const box = root.querySelector('#calBox');

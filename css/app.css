@@ -1765,3 +1765,5 @@ a.brand { min-height: 44px; justify-content: center; }
 .c-prev b { color: var(--text); font-weight: 600; }
 .c-prev .warn-text { font-family: inherit; margin-top: 4px; }
 .st-add { margin-top: 10px; }
+.about-card .ac-upd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
+.about-card .ac-upd .link-btn { font-size: 13px; }

@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v2.1.4';
+const VERSION = 'geo-v2.1.5';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
@@ -60,6 +60,7 @@ const SHELL = [
   'js/views/section-view.js',
   'js/views/offline-dl.js',
   'js/views/coord-sheet.js',
+  'js/update.js',
   'data/regions.json',
   'js/views/basemap-btn.js',
   'js/views/gps-view.js',
@@ -128,13 +129,15 @@ const STATIC = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
+    // cache: 'reload' skips the browser's HTTP cache, so a new version never keeps an old file
+    const fresh = (f) => new Request(f, { cache: 'reload' });
     const shell = await caches.open(SHELL_CACHE);
-    await shell.addAll(SHELL);
+    await shell.addAll(SHELL.map(fresh));
     // the static set is downloaded only for the files this phone does not have yet
     const stat = await caches.open(STATIC_CACHE);
     const have = new Set((await stat.keys()).map((r) => new URL(r.url).pathname));
     const base = new URL('./', self.location).pathname;
-    await stat.addAll(STATIC.filter((f) => !have.has(base + f)));
+    await stat.addAll(STATIC.filter((f) => !have.has(base + f)).map(fresh));
     await self.skipWaiting();
   })());
 });
