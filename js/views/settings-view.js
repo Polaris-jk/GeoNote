@@ -42,6 +42,7 @@ export async function render(root) {
         <p class="ac-aff" lang="en">Master's student, Department of Geotechnology<br>Faculty of Technology, Khon Kaen University</p>
         <p class="ac-by ac-sup">Supported by</p>
         <p class="ac-who" lang="en">Dr. Nudthawud Homtong</p>
+        <p class="ac-aff" lang="en">Head of the Department of Geotechnology<br>Faculty of Technology, Khon Kaen University</p>
       </div>
     </section>
     <section class="sec">
