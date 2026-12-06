@@ -1328,6 +1328,7 @@ a.brand { min-height: 44px; justify-content: center; }
 .about-card .ac-tag { font-size: 14px; color: var(--text-2); }
 .about-card .ac-dev { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .about-card .ac-by { font-size: 12px; letter-spacing: 0.04em; color: var(--text-3); }
+.about-card .ac-sup { margin-top: 12px; }
 .about-card .ac-who { margin-top: 1px; font-size: 17px; font-weight: 600; }
 .about-card .ac-star { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--sym); white-space: nowrap; }
 .about-card .ac-star .star, .sp-sign svg { width: 13px; height: 13px; fill: currentColor; }

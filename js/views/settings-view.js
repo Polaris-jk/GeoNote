@@ -40,6 +40,8 @@ export async function render(root) {
         <p class="ac-by">Developed by</p>
         <p class="ac-who">Jirawat Kasmanee <span class="ac-star"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg>Northstar</span></p>
         <p class="ac-aff" lang="en">Master's student, Department of Geotechnology<br>Faculty of Technology, Khon Kaen University</p>
+        <p class="ac-by ac-sup">Supported by</p>
+        <p class="ac-who" lang="en">Dr. Nudthawud Homtong</p>
       </div>
     </section>
     <section class="sec">
