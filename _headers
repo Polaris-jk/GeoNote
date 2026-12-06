@@ -1,0 +1,4 @@
+# Cloudflare Pages headers. The old address (geonote-3my) checks that the new one is up before
+# sending people there (see index.html), which needs this file readable from another site.
+/manifest.webmanifest
+  Access-Control-Allow-Origin: *

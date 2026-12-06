@@ -1767,3 +1767,5 @@ a.brand { min-height: 44px; justify-content: center; }
 .st-add { margin-top: 10px; }
 .about-card .ac-upd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
 .about-card .ac-upd .link-btn { font-size: 13px; }
+.moved-url { margin: 6px 0 10px; font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); padding: 10px 14px; border: 2px solid var(--accent); border-radius: var(--r-md); text-align: center; }
+.moved-sheet .btn-primary { margin-top: 16px; min-height: 50px; }

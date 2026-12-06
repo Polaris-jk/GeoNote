@@ -6,7 +6,7 @@ import * as store from './store.js';
 import * as gps from './gps.js';
 import * as offline from './offlinemap.js';
 import { icon } from './icons.js';
-import { setTabbar, toast, applyTheme, closeOverlay } from './ui.js';
+import { setTabbar, toast, applyTheme, closeOverlay, openOverlay } from './ui.js';
 import * as errors from './errors.js';
 import { esc } from './util.js';
 import * as gpsView from './views/gps-view.js';
@@ -168,8 +168,26 @@ async function boot() {
   firstRoute = true;
   firstDrawn();
   registerServiceWorker();
+  movedNotice();
   // the Isan offline map comes with the app: fetched in the background on the first online launch
   setTimeout(() => offline.autoFetchIsan(store.getSettings(), (msg) => toast(msg, 3500)), 4000);
+}
+
+// Came here from the old address: say so once (only to them).
+function movedNotice() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('moved') !== '1') return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const { close } = openOverlay(`<div class="sheet moved-sheet" role="dialog" aria-label="${t('GeoNote ย้ายลิงก์แล้ว', 'GeoNote has moved')}">
+      <div class="sheet-grip"></div>
+      <h3>${t('GeoNote ย้ายลิงก์แล้ว', 'GeoNote has moved')}</h3>
+      <p class="body">${t('ลิงก์ใหม่คือ', 'The new address is')}</p>
+      <p class="moved-url">geonote-kku.pages.dev</p>
+      <p class="body">${t('ลิงก์เดิม geonote-3my.pages.dev จะพามาที่นี่ให้เอง', 'The old address geonote-3my.pages.dev brings you here by itself.')}</p>
+      <p class="hint">${t('ถ้าเพิ่มแอปไว้ที่หน้าจอโฮม: เปิดลิงก์ใหม่ใน Safari แล้วแตะ แชร์ → เพิ่มไปยังหน้าจอโฮม อีกครั้ง แล้วลบไอคอนเดิมออก', 'If you added the app to your Home Screen: open the new address in Safari, tap Share → Add to Home Screen again, then remove the old icon.')}</p>
+      <button type="button" class="btn-primary block" data-close>${t('เข้าใจแล้ว', 'Got it')}</button>
+    </div>`);
+  void close;
 }
 
 boot();
