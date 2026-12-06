@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v2.1.7';
+const VERSION = 'geo-v2.1.8';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
@@ -178,13 +178,20 @@ self.addEventListener('fetch', (event) => {
   // region files are large and kept in IndexedDB by the app, not in the service worker cache
   if (/\/data\/(map|geol)\//.test(url.pathname) && !url.pathname.endsWith('/isan.geojson')) return;
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match('index.html').then((r) => r || fetch(req)));
+    // Cloudflare redirects /index.html to /, and Safari refuses to open a page from a
+    // service worker response that was redirected. Hand it a clean copy.
+    event.respondWith(caches.match('index.html').then((r) => (r ? clean(r) : fetch(req))));
     return;
   }
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)),
   );
 });
+
+async function clean(res) {
+  if (!res.redirected) return res;
+  return new Response(await res.blob(), { status: 200, statusText: 'OK', headers: res.headers });
+}
 
 let puts = 0;
 async function tile(req) {
