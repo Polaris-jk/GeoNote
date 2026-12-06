@@ -7,7 +7,7 @@
 //                versions. When you change one of THESE files (or add one to STATIC), bump
 //                STATIC_VERSION as well, or phones keep the old copy.
 
-const VERSION = 'geo-v2.1.3';
+const VERSION = 'geo-v2.1.4';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_VERSION = 'geo-static-v1';
 const STATIC_CACHE = STATIC_VERSION;
